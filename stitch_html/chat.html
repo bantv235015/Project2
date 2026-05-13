@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chat - EduConnect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-container-high": "#e6e8ef",
+                    "secondary-fixed": "#6bfad8",
+                    "error": "#ba1a1a",
+                    "on-tertiary-fixed-variant": "#633f00",
+                    "error-container": "#ffdad6",
+                    "outline-variant": "#c1c7d3",
+                    "on-surface": "#191c21",
+                    "outline": "#717783",
+                    "surface-container": "#ecedf5",
+                    "surface-variant": "#e1e2e9",
+                    "surface-dim": "#d8dae1",
+                    "tertiary-container": "#a06900",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed-dim": "#ffb953",
+                    "on-error-container": "#93000a",
+                    "on-primary-fixed": "#001c39",
+                    "on-surface-variant": "#414751",
+                    "surface-bright": "#f8f9ff",
+                    "primary-fixed": "#d4e3ff",
+                    "on-tertiary-fixed": "#291800",
+                    "inverse-on-surface": "#eff0f8",
+                    "primary-fixed-dim": "#a4c9ff",
+                    "surface-tint": "#0060ac",
+                    "on-secondary-container": "#00705c",
+                    "on-background": "#191c21",
+                    "on-secondary-fixed-variant": "#005142",
+                    "on-primary-container": "#fdfcff",
+                    "surface": "#f8f9ff",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#67f7d5",
+                    "primary": "#005da7",
+                    "on-secondary-fixed": "#002019",
+                    "primary-container": "#2976c7",
+                    "on-primary-fixed-variant": "#004883",
+                    "secondary-fixed-dim": "#48ddbc",
+                    "tertiary-fixed": "#ffddb4",
+                    "secondary": "#006b58",
+                    "inverse-surface": "#2e3036",
+                    "on-tertiary": "#ffffff",
+                    "inverse-primary": "#a4c9ff",
+                    "background": "#f8f9ff",
+                    "surface-container-low": "#f2f3fb",
+                    "on-error": "#ffffff",
+                    "tertiary": "#7f5300",
+                    "surface-container-highest": "#e1e2e9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "gutter": "24px",
+                    "md": "16px",
+                    "container-max": "1280px",
+                    "base": "8px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xl": "32px"
+            },
+            "fontFamily": {
+                    "label-sm": ["Lexend"],
+                    "label-md": ["Lexend"],
+                    "body-lg": ["Lexend"],
+                    "h1": ["Lexend"],
+                    "body-md": ["Lexend"],
+                    "h2": ["Lexend"],
+                    "h3": ["Lexend"]
+            },
+            "fontSize": {
+                    "label-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                    "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                    "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                    "h1": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                    "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                    "h2": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                    "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom scrollbar for chat area */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: theme('colors.surface-dim');
+            border-radius: 10px;
+        }
+        
+        /* Details marker styling */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] summary .expand-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md text-blue-600 dark:text-blue-400 font-lexend tracking-tight fixed top-0 w-full border-b border-slate-100 dark:border-slate-800 shadow-sm shadow-blue-500/5 flex justify-between items-center px-8 h-16 z-50">
+<div class="flex items-center gap-4">
+<span class="text-2xl font-bold text-blue-600 dark:text-blue-400">EduConnect</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 duration-200 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 duration-200 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-fixed overflow-hidden border border-outline-variant">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="close up portrait of a smiling young professional man with short dark hair wearing a casual blue shirt against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpXXAxEzHkY4M8wpi5rGfWgEROhsYuIVJL4IUhmuvGga_jaFB3NStMVVWoX39ZgOZnmZCIV8mUbIy4VGJKiC3e2FWIvw2E3QIVRx1uQHHtNu_MvDWdj3SKcl6c67Hayw2jR2YSikwP9_YXg893fmRSA3nObQqTHoriK1TcvnxgnZh7l3HgpGU-3aHHRjUJ2G5bbZF4Q9o-Z3DW1CqeaPGtfgp_UUj4M6ntjRs5rM-nHnL3n4amgLiJylPuxLRpWlCTjfWrMrfCcGo"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 font-lexend text-sm font-medium fixed left-0 h-full w-64 rounded-r-lg border-r border-slate-100 dark:border-slate-800 shadow-xl shadow-blue-500/5 flex flex-col p-4 gap-2 pt-20 z-40 transition-all duration-300 ease-in-out">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Home</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 rounded-lg transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span>Chat</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">description</span>
+<span>Documents</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">sensors</span>
+<span>Live</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">grade</span>
+<span>Grading</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Student Grades</span>
+</a>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-64 pt-16 h-screen flex">
+<!-- Conversation List Pane -->
+<aside class="w-[320px] bg-surface-container-lowest border-r border-outline-variant flex flex-col h-full flex-shrink-0">
+<!-- Search -->
+<div class="p-md border-b border-outline-variant">
+<div class="relative relative flex items-center w-full">
+<span class="material-symbols-outlined absolute left-3 text-outline">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary-fixed focus:outline-none transition-all text-body-md font-body-md text-on-surface placeholder:text-outline" placeholder="Search conversations..." type="text"/>
+</div>
+</div>
+<!-- Scrollable List -->
+<div class="flex-1 overflow-y-auto chat-scroll p-sm">
+<!-- Category: Teachers -->
+<details class="mb-sm group" open="">
+<summary class="flex items-center justify-between cursor-pointer px-sm py-2 rounded-lg hover:bg-surface-container-low transition-colors text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider select-none">
+<span>Teachers</span>
+<span class="material-symbols-outlined expand-icon text-[18px] transition-transform duration-200">expand_more</span>
+</summary>
+<div class="mt-1 flex flex-col gap-1">
+<!-- Chat Item Active -->
+<div class="flex items-center gap-3 p-3 rounded-xl bg-primary-container text-on-primary-container cursor-pointer transition-colors shadow-sm shadow-primary/10">
+<div class="relative">
+<img alt="Sarah Jenkins" class="w-10 h-10 rounded-full object-cover" data-alt="headshot of a smiling young woman with dark hair tied back wearing a simple grey top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbiSnzTX1EtdIjf1Dg0xoMettGyNJQRCJdl571HqMRpru3aovaOtxwX8hQU3B7sBdwDvZ7edJIp3Rukv49FDjIbCrFt81-1cf5nEYJpv_DOreV11mXedISC5ZFyJRBRyPyyvSfnXeRmPmSkI8wSafO6xRuv0z2ShPSECSXlkvyaLgbfNjF8aLA10J6HvYdIZmiR3aFNfr9b05gPvK3Fa6JtfbslKOk_Oaz7AHhtyl8nr60xKVP_3r2r0JwOqdWW_-g4YoRqnEYl6I"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-primary-container"></div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<span class="font-label-md text-label-md font-semibold truncate">Sarah Jenkins</span>
+<span class="font-label-sm text-label-sm opacity-80">10:42 AM</span>
+</div>
+<p class="font-body-md text-sm opacity-90 truncate">Could you share the math syllabus?</p>
+</div>
+</div>
+<!-- Chat Item -->
+<div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer text-on-surface">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center font-h3 text-h3">MR</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<span class="font-label-md text-label-md font-semibold truncate">Mark Richards</span>
+<span class="font-label-sm text-label-sm text-outline">Yesterday</span>
+</div>
+<p class="font-body-md text-sm text-on-surface-variant truncate">Thanks for covering my class.</p>
+</div>
+</div>
+</div>
+</details>
+<!-- Category: Students -->
+<details class="mb-sm group" open="">
+<summary class="flex items-center justify-between cursor-pointer px-sm py-2 rounded-lg hover:bg-surface-container-low transition-colors text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider select-none">
+<span>Students</span>
+<span class="material-symbols-outlined expand-icon text-[18px] transition-transform duration-200">expand_more</span>
+</summary>
+<div class="mt-1 flex flex-col gap-1">
+<!-- Chat Item Unread -->
+<div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer text-on-surface">
+<div class="relative">
+<img alt="Leo Carter" class="w-10 h-10 rounded-full object-cover" data-alt="portrait of a young teenage boy looking thoughtful with short curly hair wearing a blue hoodie" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS3MkqiJrrqhsFklAoHcdWGJaTzAlJWN0xZqw06vOF-JyIpwC5qpXM-JCr9Q9PLt-KeFvA0JOxti9CJV0YQ_TQPePA1n6G5Fma0ngCgIb7Xyo815JbBL8sGCEFcPOSy0mtcW4nAwoCVh1MMqViDIAMW-Z-Debiakl4oKfhqXxWi5Jtcq2o800Gwxynhk79l3M-hwuazTLNafn9Ai1xtyCn66-G55m3Ukl-LGA4dM_OPw1XMsQrggaCuWk1p8il42aDgf-GFzgYV5k"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<span class="font-label-md text-label-md font-semibold truncate">Leo Carter</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">09:15 AM</span>
+</div>
+<p class="font-body-md text-sm text-on-surface font-medium truncate">I'm having trouble with question 4.</p>
+</div>
+<div class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[10px]">2</div>
+</div>
+</div>
+</details>
+<!-- Category: Parents -->
+<details class="mb-sm group">
+<summary class="flex items-center justify-between cursor-pointer px-sm py-2 rounded-lg hover:bg-surface-container-low transition-colors text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider select-none">
+<span>Parents</span>
+<span class="material-symbols-outlined expand-icon text-[18px] transition-transform duration-200">expand_more</span>
+</summary>
+<div class="mt-1 flex flex-col gap-1">
+<!-- Chat Item -->
+<div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container transition-colors cursor-pointer text-on-surface">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-h3 text-h3">
+<span class="material-symbols-outlined">person</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<span class="font-label-md text-label-md font-semibold truncate">Mrs. Davis</span>
+<span class="font-label-sm text-label-sm text-outline">Mon</span>
+</div>
+<p class="font-body-md text-sm text-on-surface-variant truncate">Will there be a field trip this term?</p>
+</div>
+</div>
+</div>
+</details>
+</div>
+</aside>
+<!-- Active Chat Pane -->
+<section class="flex-1 flex flex-col bg-surface-bright h-full relative">
+<!-- Chat Header -->
+<div class="h-[72px] px-lg border-b border-outline-variant flex items-center justify-between bg-surface-container-lowest flex-shrink-0 z-10 shadow-[0_4px_16px_rgba(0,93,167,0.02)]">
+<div class="flex items-center gap-4">
+<img alt="Sarah Jenkins" class="w-12 h-12 rounded-full object-cover" data-alt="headshot of a smiling young woman with dark hair tied back wearing a simple grey top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCi1HQLkpgFmyXAbScIpapsqq6M3Eq9ZYKigQP7Frk-P1kQX_Le7FsnFztyz-OMA6sTbeWhlX1mirg8Fkc2CuBEtNQFbFu7YMMULItsWeGjuOeMauM4RleG7l26XWaihh8XbkAmAq_Za7DuzcMYLR7TEpvX0VJwDktl_veAYJdIkMBqXEEiZKEE2ABmLheKl5eUcB6730f7UfyY_H3kIDM4ABtt7mWG4ajRctAR67CdUdNGHaVx6413-TgTyfqS4SRoCQ0xSpkEbmQ"/>
+<div>
+<h2 class="font-h3 text-h3 text-on-surface m-0 leading-tight">Sarah Jenkins</h2>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-outline">Online</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined">call</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors ml-2">
+<span class="material-symbols-outlined">info</span>
+</button>
+</div>
+</div>
+<!-- Messages Area -->
+<div class="flex-1 overflow-y-auto chat-scroll p-lg flex flex-col gap-6">
+<!-- Date Divider -->
+<div class="flex justify-center">
+<span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-4 py-1 rounded-full">Today</span>
+</div>
+<!-- Message: Other (Student/Teacher Colleague) -->
+<div class="flex gap-3 max-w-[80%]">
+<img alt="Sarah" class="w-8 h-8 rounded-full object-cover mt-auto" data-alt="headshot of a smiling young woman with dark hair tied back wearing a simple grey top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEXQwuvu2JkKJ1oBFMS65CBAceiWpsY25smdgd8H2ENZ8A5L7KfUWFbJkJfL5ahCPLVWFB7ty20FJIO3aQCmMr7BBLJy0hrbdicPS_2Sux36Zrv4ViDHeF-4Btn3AJdbfL1pecLPjqUIsSYRcDXnCOFwIndpRSQ2N5sGEz2P78wuKzXW_vPsYLYNtrU6HvJYMiIl0A1EJvCGFYwKR98YAA82a1ZNQLGVFi3u1HJHB5MCT_y8IbFZFjXmGHGYQA9-__5TPRaTvT6V8"/>
+<div class="flex flex-col gap-1 items-start">
+<div class="bg-primary-fixed text-on-primary-fixed p-4 rounded-2xl rounded-bl-sm shadow-[0_2px_8px_rgba(0,93,167,0.05)] font-body-md text-body-md">
+                            Hi! I was wondering if you could share the updated math syllabus for next semester?
+                        </div>
+<span class="font-label-sm text-[11px] text-outline ml-1">10:40 AM</span>
+</div>
+</div>
+<!-- Message: Mine (User/Teacher) -->
+<div class="flex gap-3 max-w-[80%] self-end flex-row-reverse">
+<div class="flex flex-col gap-1 items-end">
+<div class="bg-secondary-fixed text-on-secondary-fixed p-4 rounded-2xl rounded-br-sm shadow-[0_2px_8px_rgba(0,93,167,0.05)] font-body-md text-body-md">
+                            Of course! I'll send it over right now. Give me a second to find the PDF.
+                        </div>
+<span class="font-label-sm text-[11px] text-outline mr-1 flex items-center gap-1">
+                            10:41 AM
+                            <span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+</span>
+</div>
+</div>
+<!-- Message: Other (Student/Teacher Colleague) -->
+<div class="flex gap-3 max-w-[80%]">
+<img alt="Sarah" class="w-8 h-8 rounded-full object-cover mt-auto" data-alt="headshot of a smiling young woman with dark hair tied back wearing a simple grey top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgCBZa2DUObkPyuG_VbxYFH_YB__NsrOysY1EXMaTrdgpqBqf4_5QWwWsrxgH4Pi9cFm3C_IjF-bwz4qiozVYhmmgITipbIcE0-5zfXwCMJuUJypFEKlSgItfwdvSzuNQw73Jf4gcgd_ViE8UbeZOKcr5XUUGIEA21cd7fWAPf2qzS5Rgnu0KDcRJHXfSOIdCFXX9-zYC_CY9yV4sVYnFOlb8FzB5Y1lBY1Vn6xPiT8i4gIVlKUXyIlAzmUY98aaPoSDJvRECT4HA"/>
+<div class="flex flex-col gap-1 items-start">
+<div class="bg-primary-fixed text-on-primary-fixed p-4 rounded-2xl rounded-bl-sm shadow-[0_2px_8px_rgba(0,93,167,0.05)] font-body-md text-body-md">
+                            Thanks so much!
+                        </div>
+<span class="font-label-sm text-[11px] text-outline ml-1">10:42 AM</span>
+</div>
+</div>
+</div>
+<!-- Input Area -->
+<div class="p-md bg-surface-container-lowest border-t border-outline-variant flex-shrink-0 z-10 shadow-[0_-4px_16px_rgba(0,93,167,0.02)]">
+<div class="bg-surface rounded-xl border border-outline-variant focus-within:border-primary focus-within:ring-2 focus-within:ring-primary-fixed transition-all flex items-end p-2 gap-2 shadow-[0_4px_8px_rgba(0,93,167,0.05)]">
+<button class="p-2 text-outline hover:text-primary transition-colors flex-shrink-0 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<textarea class="flex-1 bg-transparent border-none focus:ring-0 resize-none max-h-32 min-h-[40px] py-2 font-body-md text-body-md text-on-surface placeholder:text-outline chat-scroll" placeholder="Type a message..." rows="1"></textarea>
+<button class="p-2 text-outline hover:text-primary transition-colors flex-shrink-0 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">mood</span>
+</button>
+<button class="bg-primary hover:bg-primary-container text-on-primary p-3 rounded-lg flex items-center justify-center transition-colors shadow-[0_4px_8px_rgba(0,93,167,0.15)] active:scale-95 duration-200 flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</body></html>

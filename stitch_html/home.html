@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduConnect - Home</title>
+<!-- Google Fonts: Lexend & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed-dim": "#48ddbc",
+                    "surface-variant": "#e1e2e9",
+                    "outline": "#717783",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#191c21",
+                    "inverse-on-surface": "#eff0f8",
+                    "surface": "#f8f9ff",
+                    "on-surface-variant": "#414751",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-container": "#fdfcff",
+                    "surface-bright": "#f8f9ff",
+                    "on-primary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "secondary": "#006b58",
+                    "primary-container": "#2976c7",
+                    "primary-fixed": "#d4e3ff",
+                    "inverse-surface": "#2e3036",
+                    "on-tertiary": "#ffffff",
+                    "primary-fixed-dim": "#a4c9ff",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-tint": "#0060ac",
+                    "secondary-fixed": "#6bfad8",
+                    "surface-container-low": "#f2f3fb",
+                    "inverse-primary": "#a4c9ff",
+                    "on-error-container": "#93000a",
+                    "on-error": "#ffffff",
+                    "on-secondary-container": "#00705c",
+                    "on-primary-fixed": "#001c39",
+                    "error": "#ba1a1a",
+                    "tertiary-container": "#a06900",
+                    "tertiary": "#7f5300",
+                    "on-secondary-fixed-variant": "#005142",
+                    "tertiary-fixed": "#ffddb4",
+                    "on-tertiary-fixed": "#291800",
+                    "on-surface": "#191c21",
+                    "primary": "#005da7",
+                    "secondary-container": "#67f7d5",
+                    "on-tertiary-fixed-variant": "#633f00",
+                    "on-secondary-fixed": "#002019",
+                    "surface-container-highest": "#e1e2e9",
+                    "outline-variant": "#c1c7d3",
+                    "on-primary-fixed-variant": "#004883",
+                    "background": "#f8f9ff",
+                    "surface-dim": "#d8dae1",
+                    "surface-container": "#ecedf5",
+                    "tertiary-fixed-dim": "#ffb953",
+                    "surface-container-high": "#e6e8ef"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "xl": "32px",
+                    "md": "16px",
+                    "xs": "4px",
+                    "container-max": "1280px",
+                    "lg": "24px",
+                    "base": "8px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "h3": ["Lexend"],
+                    "h1": ["Lexend"],
+                    "body-md": ["Lexend"],
+                    "label-sm": ["Lexend"],
+                    "label-md": ["Lexend"],
+                    "h2": ["Lexend"],
+                    "body-lg": ["Lexend"]
+            },
+            "fontSize": {
+                    "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                    "h1": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                    "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                    "label-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                    "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                    "h2": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                    "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Ambient Shadow Utilities applied to content elements */
+        .ambient-shadow-low { box-shadow: 0 4px 16px -4px rgba(0, 93, 167, 0.05); }
+        .ambient-shadow-float { box-shadow: 0 16px 32px -8px rgba(0, 93, 167, 0.12); }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Generated from JSON) -->
+<nav class="fixed top-0 w-full border-b border-slate-100 dark:border-slate-800 shadow-sm shadow-blue-500/5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex justify-between items-center px-8 h-16 z-50">
+<!-- Left: Search (Mobile Logo omitted as per desktop focus, but maintaining flex balance) -->
+<div class="flex items-center gap-4 w-1/3">
+<div class="relative w-full max-w-sm hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-lexend tracking-tight" placeholder="Search..." type="text"/>
+</div>
+<!-- Mobile Menu Toggle (Decorative for layout) -->
+<button class="md:hidden text-slate-500 p-2 hover:bg-slate-50 transition-colors rounded-full active:scale-95 duration-200">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+<!-- Center: Branding (Visible on mobile if sidebar hidden, but keeping structural flex) -->
+<div class="md:hidden">
+<span class="text-2xl font-bold text-blue-600 dark:text-blue-400 font-lexend tracking-tight">EduConnect</span>
+</div>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-2 md:gap-4 justify-end w-1/3">
+<button class="text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 duration-200 p-2 rounded-full relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</button>
+<button class="text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:scale-95 duration-200 p-2 rounded-full hidden sm:block">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img alt="User profile" class="w-9 h-9 rounded-full object-cover border-2 border-slate-100 cursor-pointer hover:border-blue-300 transition-colors" data-alt="portrait of a young student with short dark hair smiling against a soft blue background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7PGd1QTKnXux3JswCu4Lq-x7O_M5ECVI_wxUCe5Z5ZWyFhM8wqHFbTxJB15mtb1IiXbnQ40D9rQTm8RcOymY2yRAthC9sHsIPx5t7Nb5s6mQSzbi4W2Aq-809s2_Zz_IrT305bd7jf82vnq9xYWyAXbYXibXIPI6fsZAMiA-xzNqznSxYWxjwPGqL_HOsq_WjkuZowtSbmECjxzsCXC_7JQc41wxUabIszxhI7QXTd05b_dhzVt8WplE4fFhz-FtgilP5VvXghrY"/>
+</div>
+</nav>
+<!-- SideNavBar (Generated from JSON) -->
+<aside class="fixed left-0 h-full w-64 rounded-r-lg border-r border-slate-100 dark:border-slate-800 shadow-xl shadow-blue-500/5 bg-white dark:bg-slate-900 flex flex-col p-4 gap-2 pt-20 transition-all duration-300 ease-in-out z-40 hidden md:flex">
+<!-- Header -->
+<div class="px-4 mb-6 mt-2">
+<h2 class="text-lg font-black text-blue-600 font-lexend text-sm font-medium tracking-tight">EduConnect</h2>
+<p class="text-slate-500 text-xs font-lexend mt-0.5">Learning Portal</p>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-1 w-full font-lexend text-sm font-medium">
+<!-- ACTIVE TAB: Home -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+                Home
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out group" href="#">
+<span class="material-symbols-outlined group-hover:text-blue-500 transition-colors">chat_bubble</span>
+                Chat
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out group" href="#">
+<span class="material-symbols-outlined group-hover:text-blue-500 transition-colors">description</span>
+                Documents
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 ease-in-out group" href="#">
+<span class="material-symbols-outlined group-hover:text-blue-500 transition-colors">sensors</span>
+                Live
+            </a>
+</nav>
+</aside>
+<!-- Main Content Canvas (Theming applied strictly here) -->
+<main class="md:pl-64 pt-16 min-h-screen">
+<div class="max-w-[1280px] mx-auto p-gutter md:p-xl">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-xl">
+<div>
+<h1 class="font-h1 text-h1 text-on-surface mb-xs flex items-center gap-3">
+                        Home Feed
+                    </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Stay updated with your classes, teachers, and peers.</p>
+</div>
+</div>
+<!-- Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Center Column: Quick Post & Feed (Spans 2 cols on lg) -->
+<div class="lg:col-span-2 flex flex-col gap-lg">
+<!-- Quick Post Box -->
+<div class="bg-surface-container-lowest rounded-xl p-lg ambient-shadow-low border border-surface-container-highest/50">
+<div class="flex gap-md">
+<img alt="User profile" class="w-10 h-10 rounded-full object-cover border border-surface-container" data-alt="portrait of a young student" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7PGd1QTKnXux3JswCu4Lq-x7O_M5ECVI_wxUCe5Z5ZWyFhM8wqHFbTxJB15mtb1IiXbnQ40D9rQTm8RcOymY2yRAthC9sHsIPx5t7Nb5s6mQSzbi4W2Aq-809s2_Zz_IrT305bd7jf82vnq9xYWyAXbYXibXIPI6fsZAMiA-xzNqznSxYWxjwPGqL_HOsq_WjkuZowtSbmECjxzsCXC_7JQc41wxUabIszxhI7QXTd05b_dhzVt8WplE4fFhz-FtgilP5VvXghrY"/>
+<div class="flex-1">
+<textarea class="w-full bg-surface-container-low border-none rounded-lg p-3 font-body-md text-on-surface placeholder-on-surface-variant resize-none focus:ring-1 focus:ring-primary outline-none" placeholder="Share an update, ask a question..." rows="3"></textarea>
+<div class="flex items-center justify-between mt-3 border-t border-surface-container-high pt-3">
+<div class="flex items-center gap-2">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">image</span>
+</button>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-md hover:bg-primary-fixed-variant transition-colors shadow-sm">Post</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Post Feed -->
+<!-- Post 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-lg ambient-shadow-low border border-surface-container-highest/50">
+<div class="flex items-center justify-between mb-md">
+<div class="flex items-center gap-3">
+<img alt="Teacher profile" class="w-10 h-10 rounded-full object-cover border border-surface-container" data-alt="portrait of a middle-aged female teacher" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz9jv4w5R2pE21jUnhuDcEPKJKVlrbkHcFwfCd3Ty-Q9AdHHeQEXOCO8dZtm1LLgJCnRPvH7kiucPno5Qx3sR8nJLHEAMVR3_5nopeZHUkGdpQiP5QZOZbMt-Y_4xum1JJA5nHht4D63OKdZb_d2k7YOamjpsVuuAtCKaztLTp1h5b6X_c6ApdXHneEUFtH0x7i70l-ik-n5YUvfW9YYcBx8nAKZi3AXi6MK0sA4cOxHm-knXfw2wMKgJvgJxrIgprdLLXLeJnGFk"/>
+<div>
+<p class="font-label-md text-on-surface">Dr. Sarah Jenkins</p>
+<p class="font-label-sm text-on-surface-variant">Teacher • Art Dept • 2h ago</p>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<p class="font-body-md text-on-surface mb-md">Reminder: Your final projects for Modern Art History are due next Friday. Don't forget to submit your portfolios through the assignment portal. Here are some examples of past excellent submissions.</p>
+<div class="rounded-lg overflow-hidden border border-surface-container-high mb-md">
+<img alt="Art examples" class="w-full h-48 object-cover" data-alt="abstract painting with bright colors" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAToiX5-u7HSFHElr5cthh1aSTUnhrwmmZWXThbQv7JNZDgn8lticyf2lGQuRWNz2TyvtOcy99qhbZIJspdTzScLcDB-jJp0OvNROGC_scftV6NKXjbxxDHGC2I4sd6belz2DHBy-ez-TIoWDe-2Pj0E9MmQ99ZkTyb49m2-BeGX_QTLVDfrLaJowxgnrgBscvYTQGVt1sM9mODP1LM0ETTzNO7VWFex7SaFaDOlI-AvfdSpirw8V13JO8QOQjt-ZaAQF9r4Z7rIlg"/>
+</div>
+<div class="flex items-center gap-4 pt-3 border-t border-surface-container-high text-on-surface-variant">
+<button class="flex items-center gap-2 hover:text-primary transition-colors font-label-md">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">favorite</span> 24
+                                </button>
+<button class="flex items-center gap-2 hover:text-primary transition-colors font-label-md">
+<span class="material-symbols-outlined text-lg">chat_bubble</span> 5 Comments
+                                </button>
+</div>
+</div>
+<!-- Post 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-lg ambient-shadow-low border border-surface-container-highest/50">
+<div class="flex items-center justify-between mb-md">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold">
+                                        MC
+                                    </div>
+<div>
+<p class="font-label-md text-on-surface">Prof. Michael Chang</p>
+<p class="font-label-sm text-on-surface-variant">Teacher • Economics • 4h ago</p>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<p class="font-body-md text-on-surface mb-md">The study guide for the upcoming mid-term is now available in the Documents section. We will be holding a review session during tomorrow's live class.</p>
+<div class="flex items-center gap-4 pt-3 border-t border-surface-container-high text-on-surface-variant">
+<button class="flex items-center gap-2 hover:text-primary transition-colors font-label-md">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">favorite</span> 42
+                                </button>
+<button class="flex items-center gap-2 hover:text-primary transition-colors font-label-md">
+<span class="material-symbols-outlined text-lg">chat_bubble</span> 12 Comments
+                                </button>
+</div>
+</div>
+</div>
+<!-- Right Column: Contacts Sidebar -->
+<div class="flex flex-col gap-lg">
+<div class="bg-surface-container-lowest rounded-xl p-lg ambient-shadow-low border border-surface-container-highest/50 flex flex-col h-full sticky top-24">
+<h2 class="font-h3 text-h3 text-on-surface mb-md flex items-center gap-2">
+<span class="material-symbols-outlined">contacts</span> Contacts
+                        </h2>
+<!-- Teachers -->
+<div class="mb-6">
+<h3 class="font-label-sm text-outline uppercase tracking-wider mb-3">Teachers</h3>
+<ul class="flex flex-col gap-3">
+<li class="flex items-center justify-between group cursor-pointer hover:bg-surface-container-low p-1.5 -mx-1.5 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative">
+<img alt="Teacher" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz9jv4w5R2pE21jUnhuDcEPKJKVlrbkHcFwfCd3Ty-Q9AdHHeQEXOCO8dZtm1LLgJCnRPvH7kiucPno5Qx3sR8nJLHEAMVR3_5nopeZHUkGdpQiP5QZOZbMt-Y_4xum1JJA5nHht4D63OKdZb_d2k7YOamjpsVuuAtCKaztLTp1h5b6X_c6ApdXHneEUFtH0x7i70l-ik-n5YUvfW9YYcBx8nAKZi3AXi6MK0sA4cOxHm-knXfw2wMKgJvgJxrIgprdLLXLeJnGFk"/>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></span>
+</div>
+<span class="font-label-md text-on-surface">Dr. Sarah Jenkins</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary text-sm opacity-0 group-hover:opacity-100 transition-all">chat</span>
+</li>
+<li class="flex items-center justify-between group cursor-pointer hover:bg-surface-container-low p-1.5 -mx-1.5 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs">MC</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-slate-300 rounded-full border-2 border-white"></span>
+</div>
+<span class="font-label-md text-on-surface">Prof. Michael Chang</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary text-sm opacity-0 group-hover:opacity-100 transition-all">chat</span>
+</li>
+</ul>
+</div>
+<!-- Students -->
+<div class="mb-6">
+<h3 class="font-label-sm text-outline uppercase tracking-wider mb-3">Students</h3>
+<ul class="flex flex-col gap-3">
+<li class="flex items-center justify-between group cursor-pointer hover:bg-surface-container-low p-1.5 -mx-1.5 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs">JD</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></span>
+</div>
+<span class="font-label-md text-on-surface">John Doe</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary text-sm opacity-0 group-hover:opacity-100 transition-all">chat</span>
+</li>
+<li class="flex items-center justify-between group cursor-pointer hover:bg-surface-container-low p-1.5 -mx-1.5 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center font-bold text-xs">ES</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></span>
+</div>
+<span class="font-label-md text-on-surface">Emma Smith</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary text-sm opacity-0 group-hover:opacity-100 transition-all">chat</span>
+</li>
+</ul>
+</div>
+<!-- Parents -->
+<div>
+<h3 class="font-label-sm text-outline uppercase tracking-wider mb-3">Parents</h3>
+<ul class="flex flex-col gap-3">
+<li class="flex items-center justify-between group cursor-pointer hover:bg-surface-container-low p-1.5 -mx-1.5 rounded-lg transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold text-xs">MR</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-slate-300 rounded-full border-2 border-white"></span>
+</div>
+<span class="font-label-md text-on-surface">Mary Richards</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary text-sm opacity-0 group-hover:opacity-100 transition-all">chat</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

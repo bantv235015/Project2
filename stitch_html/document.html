@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EduConnect - Documents</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error-container": "#93000a",
+                      "on-tertiary-fixed": "#291800",
+                      "on-surface": "#191c21",
+                      "secondary-fixed-dim": "#48ddbc",
+                      "secondary-container": "#67f7d5",
+                      "secondary": "#006b58",
+                      "on-primary-container": "#fdfcff",
+                      "error": "#ba1a1a",
+                      "surface-container-lowest": "#ffffff",
+                      "on-background": "#191c21",
+                      "inverse-on-surface": "#eff0f8",
+                      "primary": "#005da7",
+                      "outline": "#717783",
+                      "surface-container": "#ecedf5",
+                      "on-primary": "#ffffff",
+                      "on-surface-variant": "#414751",
+                      "surface-tint": "#0060ac",
+                      "inverse-surface": "#2e3036",
+                      "on-secondary-fixed-variant": "#005142",
+                      "primary-fixed-dim": "#a4c9ff",
+                      "on-secondary-fixed": "#002019",
+                      "on-tertiary-fixed-variant": "#633f00",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed": "#ffddb4",
+                      "surface": "#f8f9ff",
+                      "on-primary-fixed": "#001c39",
+                      "surface-bright": "#f8f9ff",
+                      "tertiary-fixed-dim": "#ffb953",
+                      "on-secondary-container": "#00705c",
+                      "surface-container-highest": "#e1e2e9",
+                      "primary-container": "#2976c7",
+                      "on-tertiary": "#ffffff",
+                      "surface-container-low": "#f2f3fb",
+                      "tertiary": "#7f5300",
+                      "on-tertiary-container": "#fffbff",
+                      "tertiary-container": "#a06900",
+                      "surface-container-high": "#e6e8ef",
+                      "background": "#f8f9ff",
+                      "on-primary-fixed-variant": "#004883",
+                      "secondary-fixed": "#6bfad8",
+                      "surface-variant": "#e1e2e9",
+                      "primary-fixed": "#d4e3ff",
+                      "outline-variant": "#c1c7d3",
+                      "surface-dim": "#d8dae1",
+                      "inverse-primary": "#a4c9ff",
+                      "error-container": "#ffdad6",
+                      "on-error": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "sm": "8px",
+                      "container-max": "1280px",
+                      "lg": "24px",
+                      "base": "8px",
+                      "md": "16px",
+                      "xl": "32px",
+                      "xs": "4px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "label-sm": [
+                              "Lexend"
+                      ],
+                      "label-md": [
+                              "Lexend"
+                      ],
+                      "body-md": [
+                              "Lexend"
+                      ],
+                      "body-lg": [
+                              "Lexend"
+                      ],
+                      "h3": [
+                              "Lexend"
+                      ],
+                      "h2": [
+                              "Lexend"
+                      ],
+                      "h1": [
+                              "Lexend"
+                      ]
+              },
+              "fontSize": {
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "h3": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "h2": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "h1": [
+                              "40px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: theme('colors.background');
+        }
+    </style>
+</head>
+<body class="text-on-background font-body-md antialiased overflow-hidden flex h-screen">
+<!-- SideNavBar -->
+<nav class="flex flex-col fixed left-0 top-0 h-full py-6 w-64 border-r border-surface-variant bg-surface-container-lowest z-20 shadow-[4px_0_24px_rgba(74,144,226,0.05)]">
+<div class="px-lg mb-xl flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-lg">
+                E
+            </div>
+<div>
+<div class="text-2xl font-bold text-[#4A90E2] tracking-tight font-h3 text-h3">EduConnect</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Academic Workspace</div>
+</div>
+</div>
+<ul class="flex flex-col gap-sm px-sm font-label-md text-label-md font-medium">
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:text-[#4A90E2] hover:bg-surface-container transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">home</span>
+                    Home
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:text-[#4A90E2] hover:bg-surface-container transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">chat</span>
+                    Chat
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-[#4A90E2] bg-primary-fixed dark:bg-blue-900/20 font-semibold border-l-4 border-[#4A90E2] transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined fill">description</span>
+                    Documents
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:text-[#4A90E2] hover:bg-surface-container transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">live_tv</span>
+                    Live
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:text-[#4A90E2] hover:bg-surface-container transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">grading</span>
+                    Grading
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:text-[#4A90E2] hover:bg-surface-container transition-all duration-200 active:scale-[0.98]" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                    Student Grades
+                </a>
+</li>
+</ul>
+<div class="mt-auto px-lg">
+<div class="bg-surface-container-low p-md rounded-xl">
+<div class="flex items-center gap-sm mb-sm">
+<span class="material-symbols-outlined text-primary">cloud</span>
+<span class="font-label-sm text-label-sm text-on-surface">Storage</span>
+</div>
+<div class="w-full bg-surface-variant rounded-full h-2 mb-sm">
+<div class="bg-secondary-container h-2 rounded-full" style="width: 45%"></div>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">45 GB of 100 GB used</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="ml-64 flex flex-col flex-1 w-full h-full relative">
+<!-- TopAppBar -->
+<header class="fixed top-0 right-0 left-64 h-16 bg-surface-container-lowest/80 backdrop-blur-md border-b border-surface-variant z-10 flex justify-between items-center px-8">
+<div class="flex-1 flex items-center">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container rounded-lg border-none focus:ring-2 focus:ring-primary text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/70" placeholder="Search in Documents..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<button class="text-on-surface-variant hover:text-[#4A90E2] transition-colors cursor-pointer active:opacity-70">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-[#4A90E2] transition-colors cursor-pointer active:opacity-70">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-surface-variant cursor-pointer active:opacity-70">
+<img alt="Teacher profile thumbnail" class="w-full h-full object-cover" data-alt="professional headshot of a female teacher smiling warmly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTbWu_QreCgz7pUlvVLhLzrgeLIFB02d5saUwvNxNDr3cx_RaMbs_SgHBNLNNgeviTf0x-1emGwyGp_5QOfQb0upVIlYJHDVlGKoU0AN4Fk_D5yh2lZQ3fA0eO5_sZAQiJD-Zfdso0Hud4g3AwHO9hzYfiVr2fU_OW7nxsoj429RlyLoYLUwJuFglVT3a59WL2nkTlW3rXSeyjFO--gVy9QWUkJmMa3CWnusOQvYI_69hvXj4LF6V6v8i5ieQWzY81EEJ8G1R-GME"/>
+</div>
+</div>
+</header>
+<!-- Document Explorer Content -->
+<main class="flex-1 mt-16 flex overflow-hidden p-lg gap-lg">
+<!-- Left Panel: Folder Tree -->
+<aside class="w-64 bg-surface-container-lowest rounded-xl border border-surface-variant flex flex-col overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.02)]">
+<div class="p-md border-b border-surface-variant font-label-md text-label-md font-semibold text-on-surface">
+                    Directories
+                </div>
+<div class="flex-1 overflow-y-auto p-sm">
+<ul class="flex flex-col gap-xs font-body-md text-body-md">
+<!-- My Files -->
+<li>
+<button class="w-full flex items-center gap-sm px-md py-sm rounded-lg hover:bg-surface-container text-on-surface text-left transition-colors">
+<span class="material-symbols-outlined text-outline">folder</span>
+                                My Files
+                                <span class="material-symbols-outlined ml-auto text-outline text-sm">expand_more</span>
+</button>
+<ul class="ml-6 pl-md border-l border-surface-variant mt-xs flex flex-col gap-xs">
+<li>
+<button class="w-full flex items-center gap-sm px-md py-xs rounded-lg hover:bg-surface-container text-on-surface-variant text-left transition-colors">
+<span class="material-symbols-outlined text-outline text-sm">folder</span>
+                                        Personal
+                                    </button>
+</li>
+<li>
+<button class="w-full flex items-center gap-sm px-md py-xs rounded-lg bg-primary-fixed text-on-primary-container text-left transition-colors font-medium">
+<span class="material-symbols-outlined text-primary text-sm fill">folder_open</span>
+                                        Course Materials
+                                    </button>
+</li>
+</ul>
+</li>
+<!-- Shared with Me -->
+<li>
+<button class="w-full flex items-center gap-sm px-md py-sm rounded-lg hover:bg-surface-container text-on-surface-variant text-left transition-colors mt-xs">
+<span class="material-symbols-outlined text-outline">group</span>
+                                Shared with Me
+                            </button>
+</li>
+<!-- Recent -->
+<li>
+<button class="w-full flex items-center gap-sm px-md py-sm rounded-lg hover:bg-surface-container text-on-surface-variant text-left transition-colors mt-xs">
+<span class="material-symbols-outlined text-outline">schedule</span>
+                                Recent
+                            </button>
+</li>
+<!-- Starred -->
+<li>
+<button class="w-full flex items-center gap-sm px-md py-sm rounded-lg hover:bg-surface-container text-on-surface-variant text-left transition-colors mt-xs">
+<span class="material-symbols-outlined text-outline">star</span>
+                                Starred
+                            </button>
+</li>
+</ul>
+</div>
+</aside>
+<!-- Right Panel: File List -->
+<section class="flex-1 bg-surface-container-lowest rounded-xl border border-surface-variant flex flex-col overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.02)]">
+<!-- Action Bar -->
+<div class="p-md border-b border-surface-variant flex justify-between items-center bg-surface-bright">
+<div class="flex items-center gap-sm">
+<h2 class="font-h3 text-h3 text-on-surface font-semibold flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-2xl">folder</span>
+                            Course Materials
+                        </h2>
+</div>
+<div class="flex gap-md">
+<button class="flex items-center gap-sm px-md py-2 bg-surface-container text-on-surface rounded-lg font-label-md text-label-md font-medium hover:bg-surface-variant transition-colors shadow-sm">
+<span class="material-symbols-outlined text-sm">create_new_folder</span>
+                            New Folder
+                        </button>
+<button class="flex items-center gap-sm px-md py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-medium hover:bg-primary/90 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-sm">upload</span>
+                            Upload
+                        </button>
+</div>
+</div>
+<!-- Breadcrumbs & Filters -->
+<div class="px-lg py-sm border-b border-surface-variant flex justify-between items-center bg-surface-container-lowest">
+<div class="flex items-center text-label-md font-label-md text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer">My Files</span>
+<span class="material-symbols-outlined text-sm mx-1">chevron_right</span>
+<span class="text-on-surface font-medium">Course Materials</span>
+</div>
+<div class="flex gap-sm">
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined">grid_view</span>
+</button>
+<button class="p-1 rounded text-primary bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined">view_list</span>
+</button>
+</div>
+</div>
+<!-- File Table -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-lowest z-10 border-b border-surface-variant">
+<tr class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+<th class="p-md font-medium w-1/2">Name</th>
+<th class="p-md font-medium w-1/6">Type</th>
+<th class="p-md font-medium w-1/6">Size</th>
+<th class="p-md font-medium w-1/6">Last Modified</th>
+<th class="p-md font-medium w-12"></th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md text-on-surface divide-y divide-surface-variant">
+<!-- Folder Row -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="p-md flex items-center gap-md">
+<span class="material-symbols-outlined text-primary fill text-2xl">folder</span>
+<span class="font-medium">Mathematics 101</span>
+</td>
+<td class="p-md text-on-surface-variant">Folder</td>
+<td class="p-md text-on-surface-variant">--</td>
+<td class="p-md text-on-surface-variant">Oct 24, 2023</td>
+<td class="p-md">
+<button class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-on-surface transition-opacity p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Folder Row -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="p-md flex items-center gap-md">
+<span class="material-symbols-outlined text-primary fill text-2xl">folder</span>
+<span class="font-medium">Science_Syllabus</span>
+</td>
+<td class="p-md text-on-surface-variant">Folder</td>
+<td class="p-md text-on-surface-variant">--</td>
+<td class="p-md text-on-surface-variant">Oct 20, 2023</td>
+<td class="p-md">
+<button class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-on-surface transition-opacity p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- File Row: PDF -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="p-md flex items-center gap-md">
+<span class="material-symbols-outlined text-error text-2xl">picture_as_pdf</span>
+<span>Intro_to_Algebra.pdf</span>
+</td>
+<td class="p-md text-on-surface-variant">PDF Document</td>
+<td class="p-md text-on-surface-variant">2.4 MB</td>
+<td class="p-md text-on-surface-variant">Nov 02, 2023</td>
+<td class="p-md">
+<button class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-on-surface transition-opacity p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- File Row: Document -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="p-md flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-2xl">description</span>
+<span>Midterm_Review_Notes.docx</span>
+</td>
+<td class="p-md text-on-surface-variant">Word Document</td>
+<td class="p-md text-on-surface-variant">1.1 MB</td>
+<td class="p-md text-on-surface-variant">Nov 01, 2023</td>
+<td class="p-md">
+<button class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-on-surface transition-opacity p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- File Row: Image -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer">
+<td class="p-md flex items-center gap-md">
+<span class="material-symbols-outlined text-secondary-container text-2xl">image</span>
+<span>Lab_Setup_Diagram.png</span>
+</td>
+<td class="p-md text-on-surface-variant">Image</td>
+<td class="p-md text-on-surface-variant">4.8 MB</td>
+<td class="p-md text-on-surface-variant">Oct 28, 2023</td>
+<td class="p-md">
+<button class="opacity-0 group-hover:opacity-100 text-on-surface-variant hover:text-on-surface transition-opacity p-1 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</body></html>
