@@ -30,6 +30,19 @@ const emitRoomState = (namespace, roomId) => {
     namespace.emit('livestream:list', mediasoupService.getActiveStreams());
 };
 
+const emitQuizStatsToHost = (namespace, roomId) => {
+    const hostSocketId = mediasoupService.getHostSocketId(roomId);
+    if (!hostSocketId) return;
+
+    namespace.to(hostSocketId).emit('livestream:quizStats', mediasoupService.getQuizStats(roomId));
+};
+
+const emitQuizState = (namespace, roomId) => {
+    namespace.to(roomId).emit('livestream:quiz', mediasoupService.getPublicQuiz(roomId));
+    emitQuizStatsToHost(namespace, roomId);
+    emitRoomState(namespace, roomId);
+};
+
 const getSocketRoomId = (socket, roomId) => (
     roomId || socket.data.livestreamRoomId || mediasoupService.DEFAULT_ROOM_ID
 );
@@ -106,6 +119,8 @@ const registerLivestreamSocket = (io) => {
                     roomId: room.id,
                     routerRtpCapabilities: room.router.rtpCapabilities,
                     state: mediasoupService.getRoomStatus(room.id),
+                    quiz: mediasoupService.getQuizForSocket(room.id, socket.id),
+                    quizStats: mediasoupService.getQuizStats(room.id),
                 });
 
                 emitRoomState(namespace, room.id);
@@ -129,6 +144,7 @@ const registerLivestreamSocket = (io) => {
                     routerRtpCapabilities: room.router.rtpCapabilities,
                     producers: mediasoupService.getProducerList(room.id),
                     state: mediasoupService.getRoomStatus(room.id),
+                    quiz: mediasoupService.getQuizForSocket(room.id, socket.id),
                 });
 
                 emitRoomState(namespace, room.id);
@@ -265,6 +281,98 @@ const registerLivestreamSocket = (io) => {
 
                 namespace.to(roomId).emit('livestream:chat', message);
                 reply(callback, { ok: true, message });
+            } catch (error) {
+                replyError(callback, error);
+            }
+        });
+
+        socket.on('livestream:raiseHand', (payload = {}, callback) => {
+            try {
+                const roomId = getSocketRoomId(socket, payload.roomId);
+                const raised = mediasoupService.setHandRaised(roomId, socket.id, payload.raised);
+
+                reply(callback, { ok: true, raised });
+                emitRoomState(namespace, roomId);
+            } catch (error) {
+                replyError(callback, error);
+            }
+        });
+
+        socket.on('livestream:quizPublish', (payload = {}, callback) => {
+            try {
+                const roomId = getSocketRoomId(socket, payload.roomId);
+                const quiz = mediasoupService.publishQuiz(
+                    roomId,
+                    socket.id,
+                    payload.rawText,
+                    payload.title || 'Live quiz'
+                );
+                const quizStats = mediasoupService.getQuizStats(roomId);
+
+                reply(callback, {
+                    ok: true,
+                    quiz,
+                    quizStats,
+                });
+
+                emitQuizState(namespace, roomId);
+            } catch (error) {
+                replyError(callback, error);
+            }
+        });
+
+        socket.on('livestream:quizAnswer', (payload = {}, callback) => {
+            try {
+                const roomId = getSocketRoomId(socket, payload.roomId);
+                const quiz = mediasoupService.submitQuizAnswer(
+                    roomId,
+                    socket.id,
+                    payload.questionId,
+                    payload.optionId
+                );
+
+                reply(callback, {
+                    ok: true,
+                    quiz,
+                });
+
+                socket.emit('livestream:quiz', quiz);
+                emitQuizStatsToHost(namespace, roomId);
+            } catch (error) {
+                replyError(callback, error);
+            }
+        });
+
+        socket.on('livestream:quizClose', (payload = {}, callback) => {
+            try {
+                const roomId = getSocketRoomId(socket, payload.roomId);
+                const quiz = mediasoupService.closeQuiz(roomId, socket.id);
+                const quizStats = mediasoupService.getQuizStats(roomId);
+
+                reply(callback, {
+                    ok: true,
+                    quiz,
+                    quizStats,
+                });
+
+                emitQuizState(namespace, roomId);
+            } catch (error) {
+                replyError(callback, error);
+            }
+        });
+
+        socket.on('livestream:quizClear', (payload = {}, callback) => {
+            try {
+                const roomId = getSocketRoomId(socket, payload.roomId);
+                mediasoupService.clearQuiz(roomId, socket.id);
+
+                reply(callback, {
+                    ok: true,
+                    quiz: null,
+                    quizStats: null,
+                });
+
+                emitQuizState(namespace, roomId);
             } catch (error) {
                 replyError(callback, error);
             }

@@ -31,6 +31,84 @@ const debugLivestream = (...args) => {
     console.log('[livestream]', ...args);
 };
 
+const LIVE_QUIZ_OPTION_IDS = ['A', 'B', 'C', 'D'];
+const MAX_LIVE_QUIZ_QUESTIONS = 100;
+
+const cleanQuizOptionText = (line, optionId) => {
+    const withoutLabel = line.replace(new RegExp(`^${optionId}\\s*[\\.)\\-:]?\\s*`, 'i'), '').trim();
+    return (withoutLabel || optionId).slice(0, 500);
+};
+
+const parseLiveQuizText = (rawText = '') => {
+    const lines = rawText
+        .replace(/\r/g, '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+    if (!lines.length) throw new Error('Quiz content is required');
+
+    const questions = [];
+    let currentQuestion = null;
+
+    const pushCurrentQuestion = () => {
+        if (!currentQuestion) return;
+
+        if (!currentQuestion.text) {
+            throw new Error(`Question ${currentQuestion.sourceNumber} is missing content`);
+        }
+
+        if (currentQuestion.options.length !== LIVE_QUIZ_OPTION_IDS.length) {
+            throw new Error(`Question ${currentQuestion.sourceNumber} must have 4 options`);
+        }
+
+        questions.push({
+            id: `q${questions.length + 1}`,
+            order: questions.length + 1,
+            text: currentQuestion.text.slice(0, 1000),
+            options: currentQuestion.options,
+        });
+    };
+
+    lines.forEach((line) => {
+        const questionMatch = line.match(/^(\d+)\s*[\.)]\s*(.+)$/);
+
+        if (questionMatch) {
+            pushCurrentQuestion();
+            currentQuestion = {
+                sourceNumber: questionMatch[1],
+                text: questionMatch[2].trim(),
+                options: [],
+            };
+            return;
+        }
+
+        if (!currentQuestion) {
+            throw new Error('Quiz must start with a numbered question');
+        }
+
+        if (currentQuestion.options.length < LIVE_QUIZ_OPTION_IDS.length) {
+            const optionId = LIVE_QUIZ_OPTION_IDS[currentQuestion.options.length];
+            currentQuestion.options.push({
+                id: optionId,
+                text: cleanQuizOptionText(line, optionId),
+            });
+            return;
+        }
+
+        currentQuestion.text = `${currentQuestion.text} ${line}`.trim();
+    });
+
+    pushCurrentQuestion();
+
+    if (!questions.length) throw new Error('Quiz must contain at least one question');
+    if (questions.length > MAX_LIVE_QUIZ_QUESTIONS) {
+        throw new Error(`Quiz cannot exceed ${MAX_LIVE_QUIZ_QUESTIONS} questions`);
+    }
+
+    return questions;
+};
+
 class MediasoupService {
     constructor() {
         this.worker = null;
@@ -93,6 +171,7 @@ class MediasoupService {
             host: serializeUser(hostUser),
             peers: new Map(),
             producers: new Map(),
+            quiz: null,
             startedAt: new Date().toISOString(),
             closed: false,
         };
@@ -128,6 +207,7 @@ class MediasoupService {
             socketId,
             role,
             user: serializeUser(user),
+            handRaised: false,
             transports: new Map(),
             producers: new Map(),
             consumers: new Map(),
@@ -147,6 +227,16 @@ class MediasoupService {
     getPeer(room, socketId) {
         const peer = room.peers.get(socketId);
         if (!peer) throw new Error('Peer has not joined this livestream room');
+        return peer;
+    }
+
+    getHostPeer(room) {
+        return Array.from(room.peers.values()).find((peer) => peer.role === 'host') || null;
+    }
+
+    assertHostPeer(room, socketId) {
+        const peer = this.getPeer(room, socketId);
+        if (peer.role !== 'host') throw new Error('Only the host can manage live quiz');
         return peer;
     }
 
@@ -517,6 +607,224 @@ class MediasoupService {
             .filter(Boolean);
     }
 
+    setHandRaised(roomId, socketId, raised) {
+        const room = this.getRoomOrThrow(roomId);
+        const peer = this.getPeer(room, socketId);
+        peer.handRaised = !!raised;
+        debugLivestream('hand raised toggled', { roomId, socketId, handRaised: peer.handRaised });
+        return peer.handRaised;
+    }
+
+    publishQuiz(roomId, socketId, rawText, title = 'Live quiz') {
+        const room = this.getRoomOrThrow(roomId);
+        this.assertHostPeer(room, socketId);
+
+        const questions = parseLiveQuizText(rawText);
+        room.quiz = {
+            id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            title: (title || 'Live quiz').trim().slice(0, 120),
+            status: 'open',
+            createdAt: new Date().toISOString(),
+            closedAt: null,
+            questions,
+            answers: new Map(),
+        };
+
+        debugLivestream('quiz published', {
+            roomId: room.id,
+            quizId: room.quiz.id,
+            questionCount: questions.length,
+        });
+
+        return this.getQuizForSocket(room.id, socketId);
+    }
+
+    submitQuizAnswer(roomId, socketId, questionId, optionId) {
+        const room = this.getRoomOrThrow(roomId);
+        const peer = this.getPeer(room, socketId);
+
+        if (!room.quiz) throw new Error('No live quiz is active');
+        if (room.quiz.status !== 'open') throw new Error('Live quiz is closed');
+        if (peer.role === 'host') throw new Error('Host cannot submit quiz answers');
+
+        const question = room.quiz.questions.find((entry) => entry.id === questionId);
+        if (!question) throw new Error('Question not found');
+
+        const option = question.options.find((entry) => entry.id === optionId);
+        if (!option) throw new Error('Option not found');
+
+        const userId = peer.user.id;
+        const now = new Date().toISOString();
+        const existingEntry = room.quiz.answers.get(userId) || {
+            user: peer.user,
+            answers: new Map(),
+            submittedAt: null,
+        };
+
+        existingEntry.answers.set(question.id, {
+            questionId: question.id,
+            optionId: option.id,
+            answeredAt: now,
+        });
+        existingEntry.submittedAt = now;
+        room.quiz.answers.set(userId, existingEntry);
+
+        debugLivestream('quiz answer submitted', {
+            roomId: room.id,
+            quizId: room.quiz.id,
+            userId,
+            questionId,
+            optionId,
+        });
+
+        return this.getQuizForSocket(room.id, socketId);
+    }
+
+    closeQuiz(roomId, socketId) {
+        const room = this.getRoomOrThrow(roomId);
+        this.assertHostPeer(room, socketId);
+
+        if (!room.quiz) throw new Error('No live quiz is active');
+        room.quiz.status = 'closed';
+        room.quiz.closedAt = new Date().toISOString();
+
+        debugLivestream('quiz closed', {
+            roomId: room.id,
+            quizId: room.quiz.id,
+        });
+
+        return this.getQuizForSocket(room.id, socketId);
+    }
+
+    clearQuiz(roomId, socketId) {
+        const room = this.getRoomOrThrow(roomId);
+        this.assertHostPeer(room, socketId);
+
+        if (room.quiz) {
+            debugLivestream('quiz cleared', {
+                roomId: room.id,
+                quizId: room.quiz.id,
+            });
+        }
+
+        room.quiz = null;
+        return null;
+    }
+
+    serializePublicQuiz(quiz) {
+        if (!quiz) return null;
+
+        return {
+            id: quiz.id,
+            title: quiz.title,
+            status: quiz.status,
+            createdAt: quiz.createdAt,
+            closedAt: quiz.closedAt,
+            questionCount: quiz.questions.length,
+            questions: quiz.questions.map((question) => ({
+                id: question.id,
+                order: question.order,
+                text: question.text,
+                options: question.options.map((option) => ({
+                    id: option.id,
+                    text: option.text,
+                })),
+            })),
+        };
+    }
+
+    getQuizAnswersForUser(quiz, userId) {
+        const answerEntry = quiz?.answers.get(userId);
+        if (!answerEntry) return {};
+
+        return Array.from(answerEntry.answers.values()).reduce((answers, answer) => ({
+            ...answers,
+            [answer.questionId]: answer.optionId,
+        }), {});
+    }
+
+    getQuizForSocket(roomId, socketId) {
+        const room = this.getRoom(roomId);
+        if (!room?.quiz) return null;
+
+        const peer = socketId ? room.peers.get(socketId) : null;
+        const quiz = this.serializePublicQuiz(room.quiz);
+
+        if (!peer || peer.role === 'host') return quiz;
+
+        return {
+            ...quiz,
+            myAnswers: this.getQuizAnswersForUser(room.quiz, peer.user.id),
+        };
+    }
+
+    getPublicQuiz(roomId) {
+        const room = this.getRoom(roomId);
+        if (!room?.quiz) return null;
+        return this.serializePublicQuiz(room.quiz);
+    }
+
+    getQuizStats(roomId) {
+        const room = this.getRoom(roomId);
+        if (!room?.quiz) return null;
+
+        const answerEntries = Array.from(room.quiz.answers.values());
+        const viewerParticipants = this.getParticipants(room.id)
+            .filter((participant) => participant.role === 'viewer');
+
+        return {
+            quizId: room.quiz.id,
+            title: room.quiz.title,
+            status: room.quiz.status,
+            questionCount: room.quiz.questions.length,
+            participantCount: viewerParticipants.length,
+            respondentCount: answerEntries.length,
+            respondents: answerEntries.map((entry) => ({
+                user: entry.user,
+                answerCount: entry.answers.size,
+                submittedAt: entry.submittedAt,
+                answers: Array.from(entry.answers.values()).reduce((answers, answer) => ({
+                    ...answers,
+                    [answer.questionId]: answer.optionId,
+                }), {}),
+            })),
+            questions: room.quiz.questions.map((question) => {
+                const counts = LIVE_QUIZ_OPTION_IDS.reduce((result, optionId) => ({
+                    ...result,
+                    [optionId]: 0,
+                }), {});
+
+                answerEntries.forEach((entry) => {
+                    const answer = entry.answers.get(question.id);
+                    if (answer?.optionId && counts[answer.optionId] !== undefined) {
+                        counts[answer.optionId] += 1;
+                    }
+                });
+
+                const totalAnswers = Object.values(counts).reduce((sum, count) => sum + count, 0);
+
+                return {
+                    questionId: question.id,
+                    order: question.order,
+                    text: question.text,
+                    totalAnswers,
+                    options: question.options.map((option) => ({
+                        id: option.id,
+                        text: option.text,
+                        count: counts[option.id] || 0,
+                        percent: totalAnswers ? Math.round(((counts[option.id] || 0) / totalAnswers) * 100) : 0,
+                    })),
+                };
+            }),
+        };
+    }
+
+    getHostSocketId(roomId) {
+        const room = this.getRoom(roomId);
+        if (!room) return null;
+        return this.getHostPeer(room)?.socketId || null;
+    }
+
     getParticipants(roomId) {
         const room = this.getRoom(roomId);
         if (!room) return [];
@@ -525,6 +833,7 @@ class MediasoupService {
             socketId: peer.socketId,
             role: peer.role,
             user: peer.user,
+            handRaised: peer.handRaised,
         }));
     }
 
@@ -537,6 +846,7 @@ class MediasoupService {
                 viewerCount: 0,
                 participants: [],
                 producers: [],
+                quiz: null,
             };
         }
 
@@ -551,6 +861,7 @@ class MediasoupService {
             viewerCount: participants.filter((participant) => participant.role === 'viewer').length,
             participants,
             producers: this.getProducerList(room.id),
+            quiz: this.serializePublicQuiz(room.quiz),
         };
     }
 

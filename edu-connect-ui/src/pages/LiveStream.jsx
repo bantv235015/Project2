@@ -40,6 +40,14 @@ const LiveStream = () => {
   const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
+  const [isHandRaised, setIsHandRaised] = useState(false);
+  const [quizTitle, setQuizTitle] = useState('De truc tiep');
+  const [quizDraft, setQuizDraft] = useState('');
+  const [liveQuiz, setLiveQuiz] = useState(null);
+  const [quizStats, setQuizStats] = useState(null);
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizBusy, setQuizBusy] = useState(false);
+  const [quizNotice, setQuizNotice] = useState('');
 
   const socketRef = useRef(null);
   const deviceRef = useRef(null);
@@ -55,6 +63,7 @@ const LiveStream = () => {
   const roomIdRef = useRef(DEFAULT_ROOM_ID);
   const inRoomRef = useRef(false);
   const isLiveHostRef = useRef(false);
+  const liveQuizRef = useRef(null);
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const chatEndRef = useRef(null);
@@ -101,6 +110,22 @@ const LiveStream = () => {
     })
   ), []);
 
+  const applyQuizPayload = useCallback((quizPayload) => {
+    const previousQuizId = liveQuizRef.current?.id;
+
+    liveQuizRef.current = quizPayload || null;
+    setLiveQuiz(quizPayload || null);
+    setQuizAnswers((currentAnswers) => {
+      if (!quizPayload) return {};
+      if (quizPayload.myAnswers) return quizPayload.myAnswers;
+      return previousQuizId === quizPayload.id ? currentAnswers : {};
+    });
+
+    if (!quizPayload) {
+      setQuizStats(null);
+    }
+  }, []);
+
   const cleanupMedia = useCallback(() => {
     [audioProducerRef, cameraProducerRef, screenProducerRef].forEach((producerRef) => {
       const producer = producerRef.current;
@@ -146,6 +171,13 @@ const LiveStream = () => {
     setRoomId(DEFAULT_ROOM_ID);
     setRoomState(emptyRoomState);
     setChatMessages([]);
+    setIsHandRaised(false);
+    liveQuizRef.current = null;
+    setLiveQuiz(null);
+    setQuizStats(null);
+    setQuizAnswers({});
+    setQuizBusy(false);
+    setQuizNotice('');
   }, []);
 
   const loadDevice = useCallback(async (routerRtpCapabilities) => {
@@ -469,6 +501,14 @@ const LiveStream = () => {
       setChatMessages((current) => [...current, message]);
     };
 
+    const handleQuiz = (quizPayload) => {
+      applyQuizPayload(quizPayload);
+    };
+
+    const handleQuizStats = (statsPayload) => {
+      setQuizStats(statsPayload || null);
+    };
+
     const handleEnded = () => {
       cleanupMedia();
       resetRoomUi();
@@ -483,6 +523,8 @@ const LiveStream = () => {
     socket.on('livestream:newProducer', handleNewProducer);
     socket.on('livestream:producerClosed', handleProducerClosed);
     socket.on('livestream:chat', handleChat);
+    socket.on('livestream:quiz', handleQuiz);
+    socket.on('livestream:quizStats', handleQuizStats);
     socket.on('livestream:ended', handleEnded);
 
     return () => {
@@ -491,7 +533,7 @@ const LiveStream = () => {
       cleanupMedia();
       socketRef.current = null;
     };
-  }, [addDebugEvent, cleanupMedia, consumeProducer, removeRemoteProducer, request, resetRoomUi, user]);
+  }, [addDebugEvent, applyQuizPayload, cleanupMedia, consumeProducer, removeRemoteProducer, request, resetRoomUi, user]);
 
   const startLivestream = useCallback(async () => {
     let started = false;
@@ -513,6 +555,8 @@ const LiveStream = () => {
       setIsLiveHost(true);
       isLiveHostRef.current = true;
       setChatMessages([]);
+      applyQuizPayload(startResponse.quiz || null);
+      setQuizStats(startResponse.quizStats || null);
 
       await loadDevice(startResponse.routerRtpCapabilities);
       const sendTransport = await ensureSendTransport();
@@ -567,7 +611,7 @@ const LiveStream = () => {
     } finally {
       setBusy(false);
     }
-  }, [cleanupMedia, ensureSendTransport, loadDevice, request, resetRoomUi, roomId, title]);
+  }, [applyQuizPayload, cleanupMedia, ensureSendTransport, loadDevice, request, resetRoomUi, roomId, title]);
 
   const joinLivestream = useCallback(async (targetRoomId = roomId) => {
     setBusy(true);
@@ -586,6 +630,8 @@ const LiveStream = () => {
       setIsLiveHost(false);
       isLiveHostRef.current = false;
       setChatMessages([]);
+      applyQuizPayload(joinResponse.quiz || null);
+      setQuizStats(null);
 
       await loadDevice(joinResponse.routerRtpCapabilities);
       await ensureRecvTransport();
@@ -606,7 +652,7 @@ const LiveStream = () => {
     } finally {
       setBusy(false);
     }
-  }, [cleanupMedia, consumeProducer, ensureRecvTransport, loadDevice, request, resetRoomUi, roomId]);
+  }, [applyQuizPayload, cleanupMedia, consumeProducer, ensureRecvTransport, loadDevice, request, resetRoomUi, roomId]);
 
   const stopScreenShare = useCallback(async () => {
     const producer = screenProducerRef.current;
@@ -721,6 +767,118 @@ const LiveStream = () => {
     }
   }, [chatInput, inRoom, request]);
 
+  const toggleHandRaise = useCallback(async () => {
+    try {
+      const newState = !isHandRaised;
+      await request('livestream:raiseHand', {
+        roomId: roomIdRef.current,
+        raised: newState,
+      });
+      setIsHandRaised(newState);
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    }
+  }, [isHandRaised, request]);
+
+  const publishLiveQuiz = useCallback(async (event) => {
+    event.preventDefault();
+    const rawText = quizDraft.trim();
+    if (!rawText || !isLiveHostRef.current) return;
+
+    setQuizBusy(true);
+    setQuizNotice('');
+    setError('');
+
+    try {
+      const response = await request('livestream:quizPublish', {
+        roomId: roomIdRef.current,
+        title: quizTitle,
+        rawText,
+      });
+
+      applyQuizPayload(response.quiz || null);
+      setQuizStats(response.quizStats || null);
+      setQuizNotice(`Da chia se ${response.quiz?.questionCount || 0} cau hoi.`);
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setQuizBusy(false);
+    }
+  }, [applyQuizPayload, quizDraft, quizTitle, request]);
+
+  const answerQuizQuestion = useCallback(async (questionId, optionId) => {
+    if (!liveQuiz || liveQuiz.status !== 'open' || quizBusy) return;
+
+    const previousAnswers = quizAnswers;
+    setQuizAnswers((current) => ({
+      ...current,
+      [questionId]: optionId,
+    }));
+    setQuizBusy(true);
+    setQuizNotice('');
+    setError('');
+
+    try {
+      const response = await request('livestream:quizAnswer', {
+        roomId: roomIdRef.current,
+        questionId,
+        optionId,
+      });
+
+      applyQuizPayload(response.quiz || null);
+      setQuizNotice('Da luu dap an.');
+    } catch (requestError) {
+      setQuizAnswers(previousAnswers);
+      setError(getErrorMessage(requestError));
+    } finally {
+      setQuizBusy(false);
+    }
+  }, [applyQuizPayload, liveQuiz, quizAnswers, quizBusy, request]);
+
+  const closeLiveQuiz = useCallback(async () => {
+    if (!liveQuiz || !isLiveHostRef.current) return;
+
+    setQuizBusy(true);
+    setQuizNotice('');
+    setError('');
+
+    try {
+      const response = await request('livestream:quizClose', {
+        roomId: roomIdRef.current,
+      });
+
+      applyQuizPayload(response.quiz || null);
+      setQuizStats(response.quizStats || null);
+      setQuizNotice('Da dong de truc tiep.');
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setQuizBusy(false);
+    }
+  }, [applyQuizPayload, liveQuiz, request]);
+
+  const clearLiveQuiz = useCallback(async () => {
+    if (!isLiveHostRef.current) return;
+
+    setQuizBusy(true);
+    setQuizNotice('');
+    setError('');
+
+    try {
+      const response = await request('livestream:quizClear', {
+        roomId: roomIdRef.current,
+      });
+
+      applyQuizPayload(response.quiz || null);
+      setQuizStats(response.quizStats || null);
+      setQuizNotice('Da xoa de truc tiep khoi phong.');
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setQuizBusy(false);
+    }
+  }, [applyQuizPayload, request]);
+
   const enterFullscreen = useCallback(() => {
     const video = isLiveHost ? localVideoRef.current : remoteVideoRef.current;
     video?.requestFullscreen?.();
@@ -746,6 +904,9 @@ const LiveStream = () => {
   const activeVideoSource = remoteTracks.find((entry) => entry.kind === 'video' && entry.source === 'screen')
     ? 'Screen'
     : 'Camera';
+  const quizQuestions = liveQuiz?.questions || [];
+  const quizAnsweredCount = quizQuestions.filter((question) => quizAnswers[question.id]).length;
+  const quizIsOpen = liveQuiz?.status === 'open';
 
   return (
     <main className="flex-1 bg-surface-container-low min-h-[calc(100vh-4rem)] p-4 lg:p-6">
@@ -923,6 +1084,15 @@ const LiveStream = () => {
                   </>
                 )}
 
+                {!isLiveHost && (
+                  <button
+                    onClick={toggleHandRaise}
+                    className={`px-3 py-2 rounded-lg font-label-md transition-all ${isHandRaised ? 'bg-amber-400 text-amber-900 shadow-md shadow-amber-200' : 'bg-surface-container text-on-surface'}`}
+                  >
+                    {isHandRaised ? '✋ Hạ tay' : '✋ Giơ tay'}
+                  </button>
+                )}
+
                 <button
                   onClick={enterFullscreen}
                   className="px-3 py-2 rounded-lg bg-surface-container text-on-surface font-label-md"
@@ -938,10 +1108,194 @@ const LiveStream = () => {
                   {isLiveHost ? 'End livestream' : 'Leave'}
                 </button>
               </div>
+
+              <section className="bg-white border border-outline-variant rounded-lg overflow-hidden">
+                <div className="p-3 border-b border-outline-variant flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-label-md text-label-md text-on-surface">Live quiz</h2>
+                    <p className="text-sm text-on-surface-variant">
+                      {isLiveHost
+                        ? 'Paste the quiz and share it with students in this room.'
+                        : liveQuiz
+                          ? `${quizAnsweredCount}/${quizQuestions.length} answered`
+                          : 'Waiting for the host to share a quiz.'}
+                    </p>
+                  </div>
+
+                  {liveQuiz && (
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${quizIsOpen ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container text-on-surface-variant'}`}>
+                      {quizIsOpen ? 'Open' : 'Closed'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="p-3 space-y-4">
+                  {quizNotice && (
+                    <div className="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface">
+                      {quizNotice}
+                    </div>
+                  )}
+
+                  {isLiveHost ? (
+                    <>
+                      {!liveQuiz && (
+                        <form onSubmit={publishLiveQuiz} className="space-y-3">
+                          <label className="flex flex-col gap-1 text-sm font-medium text-on-surface">
+                            Quiz title
+                            <input
+                              value={quizTitle}
+                              onChange={(event) => setQuizTitle(event.target.value)}
+                              className="rounded-lg border border-outline-variant px-3 py-2 font-body-md outline-none focus:border-primary"
+                              disabled={quizBusy}
+                            />
+                          </label>
+
+                          <label className="flex flex-col gap-1 text-sm font-medium text-on-surface">
+                            Quiz content
+                            <textarea
+                              value={quizDraft}
+                              onChange={(event) => setQuizDraft(event.target.value)}
+                              className="min-h-[220px] rounded-lg border border-outline-variant px-3 py-2 font-body-md outline-none focus:border-primary"
+                              placeholder={`1. Cau hoi dau tien?\nA\nB\nC\nD\n\n2. Cau hoi thu hai?\nA\nB\nC\nD`}
+                              disabled={quizBusy}
+                            />
+                          </label>
+
+                          <button
+                            type="submit"
+                            disabled={quizBusy || !quizDraft.trim()}
+                            className="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md disabled:opacity-50"
+                          >
+                            Share quiz
+                          </button>
+                        </form>
+                      )}
+
+                      {liveQuiz && (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="mr-auto text-sm text-on-surface-variant">
+                              {quizStats?.respondentCount || 0}/{quizStats?.participantCount || 0} students answered
+                            </p>
+
+                            {quizIsOpen && (
+                              <button
+                                onClick={closeLiveQuiz}
+                                disabled={quizBusy}
+                                className="px-3 py-2 rounded-lg bg-surface-container text-on-surface font-label-md disabled:opacity-50"
+                              >
+                                Close quiz
+                              </button>
+                            )}
+
+                            <button
+                              onClick={clearLiveQuiz}
+                              disabled={quizBusy}
+                              className="px-3 py-2 rounded-lg bg-error text-on-error font-label-md disabled:opacity-50"
+                            >
+                              Clear quiz
+                            </button>
+                          </div>
+
+                          <div className="space-y-3">
+                            {(quizStats?.questions || []).map((question) => (
+                              <div key={question.questionId} className="rounded-lg border border-outline-variant p-3">
+                                <div className="flex items-start justify-between gap-3">
+                                  <h3 className="font-label-md text-label-md text-on-surface">
+                                    {question.order}. {question.text}
+                                  </h3>
+                                  <span className="shrink-0 text-xs text-on-surface-variant">
+                                    {question.totalAnswers} answers
+                                  </span>
+                                </div>
+
+                                <div className="mt-3 space-y-2">
+                                  {question.options.map((option) => (
+                                    <div key={option.id} className="grid grid-cols-[2rem_1fr_4.5rem] items-center gap-2 text-sm">
+                                      <span className="font-semibold text-on-surface">{option.id}</span>
+                                      <div className="h-2 overflow-hidden rounded-full bg-surface-container">
+                                        <div
+                                          className="h-full rounded-full bg-primary"
+                                          style={{ width: `${option.percent}%` }}
+                                        />
+                                      </div>
+                                      <span className="text-right text-on-surface-variant">
+                                        {option.count} ({option.percent}%)
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+
+                            {(!quizStats?.questions || quizStats.questions.length === 0) && (
+                              <p className="text-sm text-on-surface-variant">No statistics yet.</p>
+                            )}
+                          </div>
+
+                          {quizStats?.respondents?.length > 0 && (
+                            <div className="rounded-lg bg-surface-container-low p-3">
+                              <h3 className="font-label-md text-label-md text-on-surface">Answer log</h3>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                {quizStats.respondents.map((entry) => (
+                                  <span key={entry.user.id} className="rounded-full bg-white border border-outline-variant px-3 py-1 text-xs text-on-surface">
+                                    {entry.user.name}: {entry.answerCount}/{quizStats.questionCount}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {!liveQuiz && (
+                        <p className="text-sm text-on-surface-variant">No live quiz has been shared yet.</p>
+                      )}
+
+                      {liveQuiz && (
+                        <div className="space-y-4">
+                          {quizQuestions.map((question) => (
+                            <div key={question.id} className="rounded-lg border border-outline-variant p-3">
+                              <h3 className="font-label-md text-label-md text-on-surface">
+                                {question.order}. {question.text}
+                              </h3>
+
+                              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                                {question.options.map((option) => {
+                                  const selected = quizAnswers[question.id] === option.id;
+
+                                  return (
+                                    <button
+                                      key={option.id}
+                                      type="button"
+                                      onClick={() => answerQuizQuestion(question.id, option.id)}
+                                      disabled={!quizIsOpen || quizBusy}
+                                      className={`w-full text-left rounded-lg border px-3 py-2 transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${selected ? 'border-primary bg-primary-fixed text-on-primary-fixed' : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary'}`}
+                                    >
+                                      <span className="mr-2 font-semibold">{option.id}</span>
+                                      <span>{option.text}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+
+                          {!quizIsOpen && (
+                            <p className="text-sm text-on-surface-variant">This quiz is closed.</p>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </section>
             </div>
 
             <aside className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
-              <section className="bg-white border border-outline-variant rounded-lg">
+              {/* <section className="bg-white border border-outline-variant rounded-lg">
                 <div className="p-3 border-b border-outline-variant flex items-center justify-between">
                   <h2 className="font-label-md text-label-md text-on-surface">Debug</h2>
                   <span className="text-xs text-on-surface-variant">{remoteTracks.length} tracks</span>
@@ -959,7 +1313,7 @@ const LiveStream = () => {
                     </div>
                   ))}
                 </div>
-              </section>
+              </section> */}
 
               <section className="bg-white border border-outline-variant rounded-lg flex flex-col min-h-[320px]">
                 <div className="p-3 border-b border-outline-variant">
@@ -1012,10 +1366,15 @@ const LiveStream = () => {
                 <div className="p-3 space-y-2 max-h-[280px] overflow-y-auto">
                   {participants.map((participant) => (
                     <div key={participant.socketId} className="flex items-center gap-3 rounded-lg bg-surface-container-low px-3 py-2">
-                      <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-sm font-semibold">
-                        {(participant.user?.name || '?').charAt(0).toUpperCase()}
+                      <div className="relative">
+                        <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-sm font-semibold">
+                          {(participant.user?.name || '?').charAt(0).toUpperCase()}
+                        </div>
+                        {participant.role === 'host' && (
+                          <span className="absolute -top-1.5 -right-1.5 text-sm" title="Host">👑</span>
+                        )}
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate font-label-md text-label-md text-on-surface">
                           {participant.user?.name || 'Unknown'}
                         </p>
@@ -1023,6 +1382,9 @@ const LiveStream = () => {
                           {participant.role === 'host' ? 'Tutor' : 'Student'}
                         </p>
                       </div>
+                      {participant.handRaised && (
+                        <span className="text-lg animate-bounce" title="Đang giơ tay">✋</span>
+                      )}
                     </div>
                   ))}
                 </div>

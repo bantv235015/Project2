@@ -6,7 +6,7 @@ const FriendRequest = require('../models/FriendRequest');
 // @access  Private
 const getUserProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.user._id).populate('friends', 'name email avatar');
+        const user = await User.findById(req.user._id).populate('friends', 'name email avatar role bio');
 
         if (user) {
             res.json(user);
@@ -99,7 +99,7 @@ const getExternalProfile = async (req, res) => {
     try {
         const user = await User.findById(req.params.id)
             .select('-password')
-            .populate('friends', 'name avatar');
+            .populate('friends', 'name avatar role');
         
         if (!user) {
             return res.status(404).json({ message: "User not found" });
