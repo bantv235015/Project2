@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const postSchema = new mongoose.Schema(
     {
         authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        groupId: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', default: null },
         title: { type: String, required: true },
         content: { type: String },
         fileUrl: { type: String },
@@ -31,5 +32,7 @@ postSchema.virtual('comments', {
 
 postSchema.set('toObject', { virtuals: true });
 postSchema.set('toJSON', { virtuals: true });
+
+postSchema.index({ groupId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Post', postSchema);

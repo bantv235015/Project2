@@ -7,6 +7,7 @@ const documentSchema = new mongoose.Schema(
         fileType: { type: String, required: true },
         size: { type: String, required: true },
         author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        groupId: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', default: null },
         likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
         comments: [
             {
@@ -18,5 +19,7 @@ const documentSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+documentSchema.index({ groupId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Document', documentSchema);

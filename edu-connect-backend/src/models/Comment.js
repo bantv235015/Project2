@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+// bình luận của bài viết
+
 const commentSchema = new mongoose.Schema(
     {
         userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

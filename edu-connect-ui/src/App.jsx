@@ -9,6 +9,7 @@ import UserProfile from './pages/UserProfile';
 import ExternalProfile from './pages/ExternalProfile';
 import Network from './pages/Network';
 import LiveStream from './pages/LiveStream';
+import Group from './pages/Group';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 
 // Thành phần bảo vệ route
@@ -33,6 +34,8 @@ function App() {
             <Route path="documents" element={<Document />} />
             <Route path="profile" element={<UserProfile />} />
             <Route path="network" element={<Network />} />
+            <Route path="groups" element={<Group />} />
+            <Route path="groups/:id" element={<Group />} />
             <Route path="profile/:id" element={<ExternalProfile />} />
             <Route path="external-profile" element={<ExternalProfile />} />
             <Route path="live" element={<LiveStream />} />

@@ -1,4 +1,5 @@
 const Folder = require('../models/Folder');
+const { requireGroupMember } = require('../utils/groupAccess');
 
 // ─── Helper: build breadcrumb array ──────────────────────────────────────────
 const buildBreadcrumb = async (folderId) => {
@@ -19,14 +20,28 @@ const buildBreadcrumb = async (folderId) => {
 const listFolders = async (req, res) => {
     try {
         const parentId = req.query.parentId || null;
-        const folders = await Folder.find({
-            owner: req.user._id,
-            parentId,
-            deletedAt: null
-        }).sort({ name: 1 });
+        const groupId = req.query.groupId || null;
+        let filter;
+
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+            filter = { groupId, parentId, deletedAt: null };
+        } else {
+            filter = {
+                owner: req.user._id,
+                parentId,
+                deletedAt: null,
+                $or: [
+                    { groupId: null },
+                    { groupId: { $exists: false } }
+                ]
+            };
+        }
+
+        const folders = await Folder.find(filter).sort({ name: 1 });
         res.json(folders);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message });
     }
 };
 
@@ -35,10 +50,20 @@ const listFolders = async (req, res) => {
 // @access  Private
 const getBreadcrumb = async (req, res) => {
     try {
+        const folder = await Folder.findById(req.params.id);
+        if (!folder) return res.status(404).json({ message: 'Folder not found' });
+
+        const isOwner = folder.owner.toString() === req.user._id.toString();
+        if (folder.groupId) {
+            await requireGroupMember(folder.groupId, req.user._id);
+        } else if (!isOwner) {
+            return res.status(403).json({ message: 'Access denied' });
+        }
+
         const crumbs = await buildBreadcrumb(req.params.id);
         res.json(crumbs);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message });
     }
 };
 
@@ -47,17 +72,21 @@ const getBreadcrumb = async (req, res) => {
 // @access  Private
 const createFolder = async (req, res) => {
     try {
-        const { name, parentId = null } = req.body;
+        const { name, parentId = null, groupId = null } = req.body;
         if (!name?.trim()) return res.status(400).json({ message: 'Folder name is required' });
 
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+        }
+
         // Check duplicate name in same parent
-        const exists = await Folder.findOne({ owner: req.user._id, parentId, name: name.trim(), deletedAt: null });
+        const exists = await Folder.findOne({ owner: req.user._id, groupId, parentId, name: name.trim(), deletedAt: null });
         if (exists) return res.status(409).json({ message: 'A folder with that name already exists here' });
 
-        const folder = await Folder.create({ name: name.trim(), owner: req.user._id, parentId });
+        const folder = await Folder.create({ name: name.trim(), owner: req.user._id, parentId, groupId });
         res.status(201).json(folder);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message });
     }
 };
 

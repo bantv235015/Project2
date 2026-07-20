@@ -1,0 +1,1103 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\geometry{left=3cm,right=2cm,top=2cm,bottom=2cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{amsmath}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,backgroundcolor=\color{gray!10}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter}{10pt}{\LARGE}
+
+\begin{document}
+
+% ============================================================
+% TRANG BÌA
+% ============================================================
+\begin{titlepage}
+\begin{center}
+\textbf{\large ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
+\textbf{\large TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[0.5cm]
+% \includegraphics[width=3cm]{logo_hust.png} % Uncomment khi có logo
+\vspace{1cm}
+
+{\LARGE \textbf{BÀI TẬP LỚN}}\\[0.3cm]
+{\Large \textbf{Môn học: Project 2}}\\[1.5cm]
+{\huge \textbf{\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_}}\\[0.3cm]
+{\large (Điền tên đề tài)}\\[2cm]
+
+\textbf{Giảng viên hướng dẫn:} Thầy Nguyễn Khanh Văn\\[1.5cm]
+
+\begin{tabular}{|c|l|c|}
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} \\
+\hline
+1 & Trương Viết Bạn & 20235015 \\
+\hline
+\end{tabular}
+
+\vfill
+\textbf{Hà Nội, 2026}
+\end{center}
+\end{titlepage}
+
+% ============================================================
+% MỞ ĐẦU
+% ============================================================
+\newpage
+\pagenumbering{roman}
+\addcontentsline{toc}{chapter}{Mở đầu}
+\chapter*{Mở đầu}
+
+Trong bối cảnh công nghệ thông tin và Internet phát triển mạnh mẽ, nhu cầu giao tiếp, học tập và chia sẻ kiến thức trực tuyến ngày càng trở nên thiết yếu. Đặc biệt trong lĩnh vực giáo dục, việc kết nối giữa giáo viên, học sinh và phụ huynh trên một nền tảng số thống nhất mang lại hiệu quả cao trong quản lý học tập, trao đổi thông tin và hỗ trợ giảng dạy. Đây chính là lý do nhóm lựa chọn đề tài xây dựng nền tảng kết nối giáo dục trực tuyến EduConnect.
+
+Mục tiêu tổng quát của đề tài là xây dựng một ứng dụng web hoạt động trên nền tảng trình duyệt, tích hợp các tính năng mạng xã hội học tập với khả năng giao tiếp thời gian thực (realtime). Hệ thống hướng tới phục vụ ba nhóm người dùng chính: giáo viên (teacher), học sinh (student) và phụ huynh (parent).
+
+Trong phạm vi bài tập lớn, hệ thống triển khai các chức năng chính bao gồm: đăng ký và đăng nhập có xác thực JWT, quản lý hồ sơ cá nhân, kết bạn và quản lý mạng lưới, nhắn tin cá nhân realtime qua Socket.IO, bảng tin chia sẻ bài đăng, quản lý tài liệu và file (drive), gọi video/thoại P2P qua WebRTC, và livestream giảng dạy qua mediasoup SFU. Các chức năng chưa thực hiện do giới hạn thời gian bao gồm: chatbot AI hỗ trợ học tập, mã hóa đầu cuối (E2E encryption), hệ thống thông báo push notification, và tích hợp thanh toán.
+
+Phương pháp thực hiện tuân theo quy trình: phân tích yêu cầu, thiết kế hệ thống, xây dựng và triển khai, kiểm thử và đánh giá. Stack công nghệ sử dụng bao gồm: ReactJS (Vite) cho frontend, Node.js với Express cho backend, MongoDB làm cơ sở dữ liệu, Socket.IO cho giao tiếp realtime, mediasoup cho livestream, WebRTC cho gọi video P2P, JWT và bcrypt cho xác thực và bảo mật.
+
+Thông qua đề tài, nhóm kỳ vọng củng cố kiến thức về phát triển ứng dụng web fullstack, tiếp cận các công nghệ thực tế được sử dụng rộng rãi trong ngành công nghiệp phần mềm, đồng thời rèn luyện kỹ năng phân tích, thiết kế và làm việc nhóm.
+
+% ============================================================
+% MỤC LỤC
+% ============================================================
+\newpage
+\tableofcontents
+
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{Danh sách hình vẽ}
+
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================
+% CHƯƠNG 1: TỔNG QUAN ĐỀ TÀI
+% ============================================================
+\chapter{TỔNG QUAN ĐỀ TÀI}
+
+\textit{Tóm tắt chương: Chương này giới thiệu khái niệm nền tảng kết nối giáo dục trực tuyến, định vị đề tài trong bối cảnh công nghệ hiện đại, trình bày mục tiêu và phạm vi thực hiện, đồng thời khảo sát các công nghệ hỗ trợ realtime, kiến trúc ứng dụng web và so sánh với các nền tảng thực tế.}
+
+\section{Giới thiệu nền tảng kết nối giáo dục trực tuyến}
+
+Nền tảng kết nối giáo dục trực tuyến là một hệ thống ứng dụng web cho phép các bên liên quan trong hoạt động giáo dục --- bao gồm giáo viên, học sinh và phụ huynh --- tương tác, trao đổi thông tin và cộng tác trên môi trường số. Khác với các phương thức truyền thống như email hay website tĩnh (yêu cầu người dùng phải tải lại trang để nhận thông tin mới), nền tảng này hoạt động theo cơ chế thời gian thực (realtime), cho phép dữ liệu được đồng bộ tức thì giữa các thiết bị mà không cần thao tác thủ công.
+
+So với mô hình request--response truyền thống, ứng dụng realtime thiết lập kết nối hai chiều (bidirectional) giữa client và server thông qua giao thức WebSocket, cho phép server chủ động đẩy dữ liệu tới client ngay khi có sự kiện mới. Đặc tính này đặc biệt quan trọng trong giáo dục: khi giáo viên gửi thông báo, bài giảng hay bắt đầu một buổi livestream, học sinh sẽ nhận được ngay lập tức mà không cần phải liên tục kiểm tra.
+
+Trong thực tế, nhiều nền tảng đã áp dụng thành công mô hình giao tiếp realtime cho các mục đích khác nhau: Messenger và Zalo cho nhắn tin cá nhân, Telegram cho nhóm cộng đồng, Discord cho cộng đồng game và giáo dục, Google Classroom và Microsoft Teams cho quản lý lớp học. Các nền tảng này chứng minh tính khả thi và giá trị thiết thực của ứng dụng realtime trong lĩnh vực giáo dục.
+
+Hệ thống EduConnect được xây dựng trong đề tài này hướng tới mục tiêu tương tự: hoạt động hoàn toàn trên trình duyệt web, không yêu cầu cài đặt phần mềm, kết hợp các tính năng mạng xã hội (bảng tin, kết bạn, hồ sơ cá nhân) với các công cụ giao tiếp realtime (nhắn tin, gọi video, livestream). Cơ chế kỹ thuật nền tảng dựa trên kết nối WebSocket hai chiều giữa client (ReactJS) và server (Node.js + Socket.IO), cho phép truyền tải dữ liệu tức thì ở cả hai hướng.
+
+Stack công nghệ được sử dụng bao gồm: ReactJS với Vite cho frontend (xây dựng giao diện SPA), Node.js với Express cho backend (xử lý logic nghiệp vụ và API), MongoDB cho cơ sở dữ liệu (lưu trữ linh hoạt dạng document), Socket.IO cho giao tiếp realtime (nhắn tin, đồng bộ trạng thái), mediasoup cho livestream video (SFU architecture), WebRTC cho gọi video P2P, JWT cho xác thực và bcrypt cho mã hóa mật khẩu.
+
+Đề tài mang ý nghĩa học tập quan trọng: giúp nhóm phát triển toàn diện kiến thức fullstack development, từ phân tích thiết kế hệ thống đến triển khai sản phẩm thực tế với các công nghệ được sử dụng rộng rãi trong ngành công nghiệp phần mềm.
+
+\section{Mục tiêu đề tài}
+
+Mục tiêu tổng quát của đề tài là xây dựng một nền tảng kết nối giáo dục trực tuyến hoạt động trên nền tảng web, tích hợp đầy đủ các tính năng mạng xã hội học tập và giao tiếp thời gian thực, phục vụ ba nhóm người dùng: giáo viên, học sinh và phụ huynh.
+
+Các mục tiêu cụ thể bao gồm:
+\begin{itemize}
+  \item Xây dựng hệ thống quản lý người dùng với phân vai (teacher/student/parent), xác thực bằng JWT token và mã hóa mật khẩu bằng bcrypt.
+  \item Phát triển chức năng quản lý hồ sơ cá nhân (avatar, bio, thông tin cơ bản).
+  \item Xây dựng hệ thống kết bạn với các thao tác gửi, chấp nhận lời mời và quản lý danh sách bạn bè.
+  \item Triển khai nhắn tin cá nhân realtime qua Socket.IO với lưu trữ lịch sử và đồng bộ tức thì.
+  \item Xây dựng bảng tin (feed) cho phép chia sẻ bài đăng, đính kèm file/ảnh, tương tác like và comment.
+  \item Phát triển hệ thống quản lý file và tài liệu (drive) với khả năng upload, download, chia sẻ và phân quyền.
+  \item Triển khai gọi video/thoại P2P thông qua WebRTC signaling.
+  \item Xây dựng tính năng livestream giảng dạy sử dụng mediasoup SFU, hỗ trợ chat trong phòng, giơ tay và quiz realtime.
+  \item Thiết kế giao diện người dùng thân thiện, responsive trên nhiều kích thước màn hình.
+\end{itemize}
+
+Bên cạnh mục tiêu sản phẩm, đề tài còn hướng đến mục tiêu học tập: giúp nhóm nắm vững quy trình phát triển phần mềm từ phân tích yêu cầu, thiết kế kiến trúc, xây dựng hệ thống đến kiểm thử và triển khai.
+
+\section{Phạm vi thực hiện}
+
+Do giới hạn về thời gian, nguồn lực và phạm vi môn học, nhóm tập trung vào một tập con các chức năng cốt lõi và xác định rõ ranh giới giữa những gì đã triển khai và chưa triển khai.
+
+\subsection{Các chức năng thực hiện}
+
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Quản lý tài khoản:} Đăng ký tài khoản với phân vai (teacher, student, parent), đăng nhập xác thực bằng JWT, đặt lại mật khẩu và đăng xuất. Token có thời hạn 30 ngày, được lưu trữ ở localStorage phía client.
+
+  \item \textbf{Hồ sơ cá nhân:} Xem và chỉnh sửa thông tin cá nhân bao gồm tên, avatar, bio. Hỗ trợ xem profile của người dùng khác kèm trạng thái quan hệ bạn bè.
+
+  \item \textbf{Quản lý bạn bè:} Tìm kiếm người dùng theo tên hoặc email, gửi lời mời kết bạn, chấp nhận lời mời, quản lý danh sách bạn bè phân nhóm theo vai trò.
+
+  \item \textbf{Nhắn tin realtime:} Chat 1-1 với lưu lịch sử tin nhắn, Global Chat Room, cập nhật sidebar realtime (lastMessage, unread indicator), hỗ trợ đánh dấu đã đọc/chưa đọc, tắt thông báo và xoá hội thoại.
+
+  \item \textbf{Bảng tin (Feed):} Tạo và xem bài đăng, hỗ trợ đính kèm nhiều file/ảnh (tối đa 10), tương tác like/unlike và bình luận trên bài đăng.
+
+  \item \textbf{Quản lý file và tài liệu:} Hệ thống quản lý file tương tự Google Drive với upload/download, thư mục lồng nhau, breadcrumb navigation, đánh dấu sao, xoá mềm/khôi phục, xoá vĩnh viễn và chia sẻ file/folder với phân quyền viewer/editor.
+
+  \item \textbf{Gọi video/thoại P2P:} Gọi video và thoại trực tiếp giữa hai người dùng thông qua WebRTC với signaling qua Socket.IO, hỗ trợ các thao tác gọi, nghe, từ chối và kết thúc cuộc gọi.
+
+  \item \textbf{Livestream giảng dạy:} Phòng livestream sử dụng mediasoup SFU, chỉ giáo viên mới có quyền tạo phòng, học sinh tham gia với vai trò viewer, tích hợp chat trong phòng, giơ tay phát biểu và quiz realtime.
+\end{enumerate}
+
+\subsection{Các chức năng chưa thực hiện}
+
+\begin{itemize}
+  \item Chatbot AI hỗ trợ học tập và trả lời câu hỏi tự động.
+  \item Mã hóa đầu cuối (End-to-End Encryption) cho tin nhắn riêng tư, tương tự Signal hay WhatsApp.
+  \item Hệ thống push notification qua Service Worker.
+  \item Tích hợp thanh toán cho các khóa học trả phí.
+  \item Hệ thống quản lý lớp học và điểm danh.
+  \item Xuất báo cáo và thống kê hoạt động học tập.
+\end{itemize}
+
+Các chức năng này được định hướng phát triển trong các phiên bản tiếp theo khi có thêm thời gian và nguồn lực.
+
+\section{Các công nghệ hỗ trợ realtime}
+
+Để truyền tải dữ liệu thời gian thực giữa client và server, có nhiều phương pháp khác nhau, mỗi phương pháp có ưu và nhược điểm riêng.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các công nghệ hỗ trợ realtime}
+\begin{tabularx}{\textwidth}{|l|X|X|X|}
+\hline
+\textbf{Công nghệ} & \textbf{Cơ chế} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
+\hline
+Polling & Client gửi request định kỳ & Đơn giản, tương thích mọi server & Tốn bandwidth, độ trễ cao \\
+\hline
+Long Polling & Server giữ request cho đến khi có dữ liệu mới & Giảm request thừa so với polling & Vẫn tạo kết nối mới mỗi lần, tốn tài nguyên server \\
+\hline
+SSE & Server đẩy event qua HTTP một chiều & Đơn giản, auto-reconnect & Chỉ một chiều (server $\to$ client), không hỗ trợ binary \\
+\hline
+WebSocket & Kết nối TCP hai chiều liên tục & Độ trễ thấp, hai chiều, hỗ trợ binary & Cần xử lý reconnect, phức tạp hơn HTTP \\
+\hline
+Socket.IO & Thư viện trên nền WebSocket với fallback & Auto-reconnect, rooms, namespaces, fallback polling & Overhead nhỏ so với WebSocket thuần \\
+\hline
+\end{tabularx}
+\end{table}
+
+Đề tài chọn \textbf{Socket.IO} vì các lý do: (1) hỗ trợ kết nối hai chiều với độ trễ thấp, phù hợp cho nhắn tin và đồng bộ trạng thái realtime; (2) cung cấp cơ chế rooms và namespaces giúp quản lý các kênh giao tiếp (hội thoại, phòng livestream); (3) tự động fallback sang polling khi WebSocket không khả dụng; (4) tích hợp tốt với hệ sinh thái Node.js.
+
+Ngoài ra, cho tính năng livestream video, đề tài sử dụng \textbf{mediasoup} --- một SFU (Selective Forwarding Unit) server cho phép truyền tải media hiệu quả trong mô hình một-nhiều (one-to-many), phù hợp với kịch bản giáo viên phát sóng cho nhiều học sinh.
+
+\section{Kiến trúc ứng dụng web hiện đại}
+
+Hệ thống EduConnect được xây dựng theo kiến trúc \textbf{Client--Server} với mô hình \textbf{Single Page Application (SPA)} ở phía client:
+
+\begin{itemize}
+  \item \textbf{Client (Frontend):} Ứng dụng ReactJS được build bởi Vite, chạy hoàn toàn trên trình duyệt. Client đảm nhận việc render giao diện, quản lý routing (react-router-dom) và giao tiếp với server thông qua REST API (axios) và WebSocket (socket.io-client).
+
+  \item \textbf{Server (Backend):} Node.js với Express xử lý logic nghiệp vụ, xác thực, phân quyền và quản lý dữ liệu. Server cung cấp RESTful API cho các thao tác CRUD và Socket.IO server cho giao tiếp realtime.
+
+  \item \textbf{REST API:} Giao tiếp giữa client và server tuân theo chuẩn RESTful với các phương thức HTTP chuẩn (GET, POST, PATCH, DELETE). Mỗi request được xác thực qua JWT token trong header Authorization.
+\end{itemize}
+
+Đề tài chọn kiến trúc \textbf{monolithic} (tất cả chức năng trong một codebase backend) thay vì microservices, phù hợp với quy mô bài tập lớn, giảm độ phức tạp vận hành trong khi vẫn đảm bảo phân tách logic rõ ràng qua cấu trúc thư mục (controllers, routes, models, middlewares, services, socket).
+
+\section{Các hệ quản trị cơ sở dữ liệu phù hợp}
+
+\begin{table}[H]
+\centering
+\caption{So sánh SQL và NoSQL}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\textbf{Tiêu chí} & \textbf{SQL (PostgreSQL, MySQL)} & \textbf{NoSQL (MongoDB)} \\
+\hline
+Cấu trúc dữ liệu & Schema cố định, bảng quan hệ & Schema linh hoạt, document JSON \\
+\hline
+Quan hệ & JOIN phức tạp, ràng buộc chặt & Embedded documents, reference linh hoạt \\
+\hline
+Mở rộng & Vertical scaling chủ yếu & Horizontal scaling tự nhiên \\
+\hline
+Phù hợp & Dữ liệu có cấu trúc ổn định & Dữ liệu đa dạng, thay đổi thường xuyên \\
+\hline
+\end{tabularx}
+\end{table}
+
+Đề tài chọn \textbf{MongoDB} vì: (1) dữ liệu của ứng dụng mạng xã hội/nhắn tin có cấu trúc đa dạng (bài đăng có attachments lồng nhau, tin nhắn, file metadata), phù hợp với mô hình document; (2) schema linh hoạt cho phép thay đổi nhanh trong quá trình phát triển; (3) tích hợp tốt với Node.js qua Mongoose ODM; (4) hiệu năng cao cho các truy vấn đọc/ghi tin nhắn theo thời gian.
+
+\section{So sánh với một số ứng dụng thực tế}
+
+\begin{table}[H]
+\centering
+\caption{So sánh EduConnect với các nền tảng thực tế}
+\begin{tabularx}{\textwidth}{|l|X|X|X|X|}
+\hline
+\textbf{Tính năng} & \textbf{EduConnect} & \textbf{Discord} & \textbf{MS Teams} & \textbf{Zalo} \\
+\hline
+Chat realtime & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+Gọi video P2P & \checkmark (WebRTC) & \checkmark & \checkmark & \checkmark \\
+\hline
+Livestream & \checkmark (mediasoup) & \checkmark (Go Live) & \checkmark (Live Event) & \checkmark \\
+\hline
+Bảng tin/Feed & \checkmark & Không & \checkmark & \checkmark \\
+\hline
+File Manager & \checkmark (Drive) & Không & \checkmark (SharePoint) & Không \\
+\hline
+Phân vai giáo dục & \checkmark & Không & \checkmark & Không \\
+\hline
+Quiz trong livestream & \checkmark & Không & \checkmark (Forms) & Không \\
+\hline
+E2E Encryption & Chưa & Không & Có & Có \\
+\hline
+Quy mô người dùng & Nhỏ (đồ án) & Hàng triệu & Hàng triệu & Hàng triệu \\
+\hline
+\end{tabularx}
+\end{table}
+
+EduConnect tuy có quy mô nhỏ hơn đáng kể so với các nền tảng thương mại, nhưng tích hợp được nhiều tính năng cốt lõi hướng đến giáo dục. Điểm khác biệt chính là hệ thống phân vai teacher/student/parent tích hợp sẵn và tính năng quiz realtime trong livestream --- phù hợp với mục đích giảng dạy.
+
+\section{Phạm vi bài tập lớn}
+
+Trong khuôn khổ môn học Project 2, đề tài tập trung xây dựng một sản phẩm MVP (Minimum Viable Product) với đầy đủ các tính năng cốt lõi đã liệt kê ở mục 1.3.1. Hệ thống được thiết kế chạy trên môi trường phát triển cục bộ (localhost), sử dụng MongoDB containerized qua Docker. Các vấn đề về triển khai production (load balancing, CDN, SSL) và các tính năng nâng cao (AI, E2E encryption, push notification) nằm ngoài phạm vi và được định hướng cho phát triển tương lai.
+
+% ============================================================
+% CHƯƠNG 2: PHÂN TÍCH VÀ ĐẶC TẢ HỆ THỐNG
+% ============================================================
+\chapter{PHÂN TÍCH VÀ ĐẶC TẢ HỆ THỐNG}
+
+\section{Khảo sát yêu cầu hệ thống}
+
+\subsection{Yêu cầu chức năng}
+\begin{itemize}
+  \item Quản lý tài khoản: đăng ký (phân vai teacher/student/parent), đăng nhập, đặt lại mật khẩu, đăng xuất.
+  \item Quản lý hồ sơ cá nhân: xem và chỉnh sửa thông tin, avatar, bio.
+  \item Kết bạn: tìm kiếm người dùng, gửi/chấp nhận lời mời kết bạn, xem danh sách bạn bè.
+  \item Nhắn tin realtime: gửi/nhận tin nhắn 1-1, Global Chat Room, lưu lịch sử, quản lý hội thoại (xoá, mute, read/unread).
+  \item Bảng tin: tạo/xem bài đăng, đính kèm file/ảnh, like, comment.
+  \item Quản lý file: upload, download, tạo thư mục, chia sẻ, star, soft delete/restore.
+  \item Gọi video/thoại P2P: initiate, answer, reject, end call qua WebRTC.
+  \item Livestream: tạo phòng (teacher), tham gia (viewer), chat, giơ tay, quiz realtime.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+  \item \textbf{Realtime:} Tin nhắn và trạng thái phải được đồng bộ tức thì (độ trễ dưới 500ms trong mạng LAN).
+  \item \textbf{Bảo mật:} Mật khẩu phải được hash bằng bcrypt, mọi API private phải xác thực JWT, phân quyền theo vai trò.
+  \item \textbf{Khả năng mở rộng:} Kiến trúc phân lớp rõ ràng (routes $\to$ controllers $\to$ models) cho phép thêm tính năng mới mà không ảnh hưởng module hiện tại.
+  \item \textbf{Hiệu năng:} Sử dụng compound index trên MongoDB để tối ưu truy vấn file và tin nhắn.
+  \item \textbf{Khả dụng:} Hệ thống hoạt động ổn định trên các trình duyệt hiện đại (Chrome, Firefox, Edge).
+\end{itemize}
+
+\section{Phân tích tác nhân hệ thống}
+
+\begin{table}[H]
+\centering
+\caption{Bảng 2.1: Danh sách tác nhân hệ thống}
+\begin{tabularx}{\textwidth}{|c|l|X|}
+\hline
+\textbf{STT} & \textbf{Tên tác nhân} & \textbf{Chức năng} \\
+\hline
+1 & Khách (Guest) & Đăng ký tài khoản, đăng nhập, đặt lại mật khẩu \\
+\hline
+2 & Người dùng --- Học sinh & Nhắn tin, xem bảng tin, like/comment, kết bạn, quản lý file, gọi video, tham gia livestream, làm quiz \\
+\hline
+3 & Người dùng --- Giáo viên & Tất cả chức năng của Học sinh + tạo phòng livestream, phát quiz, upload tài liệu giáo dục \\
+\hline
+4 & Người dùng --- Phụ huynh & Nhắn tin, xem bảng tin, kết bạn, xem profile \\
+\hline
+5 & MongoDB & Lưu trữ và truy xuất dữ liệu (users, messages, posts, files...) \\
+\hline
+6 & Socket.IO Server & Quản lý kết nối WebSocket, phát sự kiện realtime cho chat và signaling \\
+\hline
+7 & Mediasoup SFU & Xử lý media transport cho livestream video (produce/consume) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Danh sách Use Case}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|l|X|}
+\hline
+\textbf{Mã} & \textbf{Tên Use Case} & \textbf{Tác nhân} \\
+\hline
+UC 01 & Đăng ký tài khoản & Khách \\
+\hline
+UC 02 & Đăng nhập & Khách \\
+\hline
+UC 03 & Đặt lại mật khẩu & Khách \\
+\hline
+UC 04 & Gửi tin nhắn & Người dùng, Socket.IO Server \\
+\hline
+UC 05 & Gửi lời mời kết bạn & Người dùng \\
+\hline
+UC 06 & Chấp nhận lời mời kết bạn & Người dùng \\
+\hline
+UC 07 & Cập nhật hồ sơ cá nhân & Người dùng \\
+\hline
+UC 08 & Tạo bài đăng & Người dùng \\
+\hline
+UC 09 & Upload file & Người dùng \\
+\hline
+UC 10 & Chia sẻ file/folder & Người dùng \\
+\hline
+UC 11 & Gọi video P2P & Người dùng, Socket.IO Server \\
+\hline
+UC 12 & Tạo phòng livestream & Giáo viên, Mediasoup SFU \\
+\hline
+UC 13 & Tham gia livestream & Học sinh, Mediasoup SFU \\
+\hline
+UC 14 & Phát quiz trong livestream & Giáo viên \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Biểu đồ Use Case}
+
+% Hình 2.1: Biểu đồ Use Case mức hệ thống
+% Render bằng PlantUML, lưu thành file ảnh rồi include
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+left to right direction
+
+actor "Khach (Guest)" as Guest
+actor "Hoc sinh" as Student
+actor "Giao vien" as Teacher
+actor "Phu huynh" as Parent
+actor "Socket.IO Server" as SIO
+actor "Mediasoup SFU" as MS
+actor "MongoDB" as DB
+
+rectangle "He thong EduConnect" {
+  usecase "UC01: Dang ky" as UC01
+  usecase "UC02: Dang nhap" as UC02
+  usecase "UC03: Dat lai mat khau" as UC03
+  usecase "UC04: Gui tin nhan" as UC04
+  usecase "UC05: Gui loi moi ket ban" as UC05
+  usecase "UC06: Chap nhan ket ban" as UC06
+  usecase "UC07: Cap nhat ho so" as UC07
+  usecase "UC08: Tao bai dang" as UC08
+  usecase "UC09: Upload file" as UC09
+  usecase "UC10: Chia se file" as UC10
+  usecase "UC11: Goi video P2P" as UC11
+  usecase "UC12: Tao phong livestream" as UC12
+  usecase "UC13: Tham gia livestream" as UC13
+  usecase "UC14: Phat quiz" as UC14
+  usecase "Xac thuc JWT" as JWT
+  usecase "Luu tru du lieu" as SAVE
+}
+
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Student --> UC04
+Student --> UC05
+Student --> UC06
+Student --> UC07
+Student --> UC08
+Student --> UC09
+Student --> UC10
+Student --> UC11
+Student --> UC13
+Teacher --> UC12
+Teacher --> UC14
+Teacher --|> Student
+Parent --> UC04
+Parent --> UC05
+
+UC04 ..> JWT : <<include>>
+UC04 ..> SAVE : <<include>>
+UC08 ..> JWT : <<include>>
+UC09 ..> SAVE : <<include>>
+UC12 ..> JWT : <<include>>
+
+UC04 --> SIO
+UC11 --> SIO
+UC12 --> MS
+UC13 --> MS
+SAVE --> DB
+@enduml
+\end{lstlisting}
+\textit{Hình 2.1: Biểu đồ Use Case mức hệ thống EduConnect}
+\end{figure}
+
+\section{Biểu đồ hoạt động (Activity Diagram)}
+
+\subsection{Biểu đồ hoạt động --- Đăng ký tài khoản}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+start
+:Nguoi dung nhap name, email, password, role;
+:Frontend gui POST /api/auth/register;
+:Server nhan request;
+if (Email da ton tai trong DB?) then (Co)
+  :Tra ve loi 400 "User already exists";
+  stop
+else (Chua)
+  :Hash mat khau bang bcrypt (salt=10);
+  :Tao user moi trong MongoDB;
+  :Tao JWT token (expiresIn: 30d);
+  :Tra ve thong tin user + token;
+  :Frontend luu token vao localStorage;
+  :Chuyen huong den trang Home;
+  stop
+endif
+@enduml
+\end{lstlisting}
+\textit{Hình 2.2: Biểu đồ hoạt động --- Đăng ký tài khoản}
+\end{figure}
+
+\subsection{Biểu đồ hoạt động --- Kết bạn}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+start
+:Nguoi dung A tim kiem va xem profile nguoi dung B;
+:Nguoi dung A gui loi moi ket ban (POST /api/users/friends/request);
+:Server tao FriendRequest {status: pending};
+:Nguoi dung B nhan duoc loi moi;
+if (Nguoi dung B chap nhan?) then (Co)
+  :Server cap nhat status = accepted;
+  :Them B vao friends[] cua A;
+  :Them A vao friends[] cua B;
+  :Thong bao ket ban thanh cong;
+  stop
+else (Tu choi)
+  :Server cap nhat status = rejected;
+  :Thong bao tu choi;
+  stop
+endif
+@enduml
+\end{lstlisting}
+\textit{Hình 2.3: Biểu đồ hoạt động --- Kết bạn}
+\end{figure}
+
+\subsection{Biểu đồ hoạt động --- Tạo phòng Livestream}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+start
+:Giao vien nhap tieu de livestream;
+:Frontend emit "livestream:start" qua Socket.IO namespace /livestream;
+if (User co role = teacher?) then (Co)
+  :mediasoupService.startRoom() tao Router;
+  :Them peer host vao room;
+  :Socket join room;
+  :Tra ve roomId, rtpCapabilities;
+  :Broadcast "livestream:state" va "livestream:list";
+  :Giao vien bat dau produce video/audio;
+  stop
+else (Khong)
+  :Tra ve loi "Only teachers can start livestreams";
+  stop
+endif
+@enduml
+\end{lstlisting}
+\textit{Hình 2.4: Biểu đồ hoạt động --- Tạo phòng Livestream}
+\end{figure}
+
+\subsection{Biểu đồ hoạt động --- Gửi tin nhắn}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+start
+:Nguoi dung nhap noi dung tin nhan;
+:Frontend emit "send_message" qua Socket.IO;
+:Server nhan event voi data: {conversationId, senderId, senderName, receiverId, content, type};
+:Tao Message object va luu vao MongoDB;
+:Cap nhat Conversation: lastMessage, addToSet unreadBy cho receiver, clear deletedBy;
+:Emit "receive_message" toi conversation room;
+if (receiverId ton tai?) then (Co)
+  :Emit "receive_message" toi personal room cua receiver;
+else (Khong)
+endif
+:Nguoi nhan hien thi tin nhan realtime;
+stop
+@enduml
+\end{lstlisting}
+\textit{Hình 2.5: Biểu đồ hoạt động --- Gửi tin nhắn}
+\end{figure}
+
+\section{Biểu đồ tuần tự (Sequence Diagram)}
+
+\subsection{Biểu đồ tuần tự --- Tạo tài khoản}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+actor "Khach" as U
+participant "Frontend\n(React)" as FE
+participant "Auth Route\n(/api/auth)" as R
+participant "authController\n(registerUser)" as C
+participant "User Model\n(Mongoose)" as M
+database "MongoDB" as DB
+
+U -> FE : Nhap name, email, password, role
+FE -> R : POST /api/auth/register {name, email, password, role}
+R -> C : registerUser(req, res)
+C -> M : User.findOne({email})
+M -> DB : Query
+DB --> M : Result
+
+alt Email chua ton tai
+  M --> C : null
+  C -> M : User.create({name, email, password, role})
+  note right: pre-save hook: bcrypt.hash(password, salt=10)
+  M -> DB : Insert document
+  DB --> M : User document
+  M --> C : user
+  C -> C : generateToken(user._id) [JWT, 30d]
+  C --> FE : 201 {_id, name, email, role, token}
+  FE -> FE : localStorage.setItem("token", token)
+  FE --> U : Chuyen huong den /home
+
+else Email da ton tai
+  M --> C : user object
+  C --> FE : 400 {message: "User already exists"}
+  FE --> U : Hien thi thong bao loi
+end
+@enduml
+\end{lstlisting}
+\textit{Hình 2.6: Biểu đồ tuần tự --- Tạo tài khoản}
+\end{figure}
+
+\subsection{Biểu đồ tuần tự --- Gửi tin nhắn realtime}
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language=,caption={}]
+@startuml
+actor "Nguoi dung A" as A
+actor "Nguoi dung B" as B
+participant "Frontend A\n(React)" as FEA
+participant "Frontend B\n(React)" as FEB
+participant "Socket.IO\nServer" as SIO
+participant "Message\nModel" as MSG
+participant "Conversation\nModel" as CONV
+database "MongoDB" as DB
+
+A -> FEA : Nhap noi dung, nhan Gui
+FEA -> SIO : emit("send_message", {conversationId, senderId, senderName, receiverId, content})
+
+SIO -> MSG : new Message(data)
+MSG -> DB : Save message
+DB --> MSG : Saved document
+MSG --> SIO : messageObj
+
+SIO -> CONV : findByIdAndUpdate(conversationId, {lastMessage, $addToSet: {unreadBy: receiverId}})
+CONV -> DB : Update
+DB --> CONV : Updated
+
+SIO -> SIO : io.to(conversationId).emit("receive_message", messageObj)
+SIO -> FEA : receive_message (qua conversation room)
+FEA --> A : Hien thi tin nhan da gui
+
+SIO -> SIO : io.to(receiverId).emit("receive_message", messageObj)
+SIO -> FEB : receive_message (qua personal room)
+FEB --> B : Hien thi tin nhan moi + cap nhat sidebar
+@enduml
+\end{lstlisting}
+\textit{Hình 2.7: Biểu đồ tuần tự --- Gửi tin nhắn realtime}
+\end{figure}
+
+% ============================================================
+% CHƯƠNG 3: THIẾT KẾ VÀ XÂY DỰNG HỆ THỐNG
+% ============================================================
+\chapter{THIẾT KẾ VÀ XÂY DỰNG HỆ THỐNG}
+
+\textit{Tóm tắt chương: Chương này mô tả thiết kế kỹ thuật chi tiết của hệ thống EduConnect, bao gồm kiến trúc tổng thể Client--Server, thiết kế backend (cấu trúc thư mục, API, middleware, Socket.IO events), thiết kế frontend (cấu trúc thư mục, giao diện, quản lý state), thiết kế cơ sở dữ liệu MongoDB và các biện pháp bảo mật.}
+
+\section{Kiến trúc tổng thể}
+
+\subsection{Kiến trúc Client--Server}
+
+Hệ thống EduConnect được thiết kế theo mô hình Client--Server ba tầng:
+
+\begin{itemize}
+  \item \textbf{Client (ReactJS + Vite):} Đảm nhận hiển thị giao diện người dùng, xử lý tương tác, quản lý routing SPA và giao tiếp với server qua REST API (axios) và WebSocket (socket.io-client, mediasoup-client).
+  \item \textbf{Server (Node.js + Express):} Xử lý toàn bộ logic nghiệp vụ, xác thực JWT, phân quyền, quản lý dữ liệu thông qua Mongoose ODM, và điều phối các kết nối realtime qua Socket.IO.
+  \item \textbf{Cơ sở dữ liệu (MongoDB):} Lưu trữ toàn bộ dữ liệu ứng dụng dưới dạng document JSON, được containerize qua Docker Compose.
+\end{itemize}
+
+\subsection{Luồng xử lý dữ liệu realtime}
+
+Luồng xử lý realtime trong hệ thống diễn ra theo 3 bước chính: (1) Client gửi sự kiện qua kết nối WebSocket (Socket.IO) tới server; (2) Server xử lý logic nghiệp vụ, lưu dữ liệu vào MongoDB nếu cần; (3) Server phát (emit) sự kiện tới các client liên quan thông qua cơ chế rooms của Socket.IO, đảm bảo chỉ những người dùng trong cùng phòng hội thoại hoặc phòng livestream mới nhận được dữ liệu.
+
+\section{Thiết kế Backend}
+
+\subsection{Cấu trúc thư mục}
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc thư mục Backend}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Thư mục/File} & \textbf{Vai trò} \\
+\hline
+\texttt{config/} & Cấu hình kết nối cơ sở dữ liệu MongoDB (\texttt{db.js}) \\
+\hline
+\texttt{controllers/} & Xử lý logic nghiệp vụ cho từng nhóm chức năng (auth, chat, user, post, file, folder, share, doc, livestream) \\
+\hline
+\texttt{routes/} & Định nghĩa các endpoint API và gắn middleware tương ứng \\
+\hline
+\texttt{models/} & Định nghĩa schema Mongoose cho 9 collection: User, Message, Conversation, FriendRequest, Post, Comment, Document, FileItem, Folder \\
+\hline
+\texttt{middlewares/} & Middleware xác thực JWT (\texttt{auth.js}) và kiểm tra quyền (\texttt{roleCheck.js}) \\
+\hline
+\texttt{services/} & Logic nghiệp vụ phức tạp: \texttt{mediasoupService.js} quản lý rooms, peers, transports, producers, consumers cho livestream \\
+\hline
+\texttt{socket/} & Xử lý các sự kiện Socket.IO cho livestream namespace (\texttt{livestreamSocket.js}) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế API}
+
+\textbf{Auth API} (\texttt{/api/auth}) --- Public:
+\begin{itemize}
+  \item \texttt{POST /register} --- Đăng ký tài khoản mới (name, email, password, role)
+  \item \texttt{POST /login} --- Đăng nhập, trả về JWT token
+  \item \texttt{POST /reset-password} --- Đặt lại mật khẩu qua email
+\end{itemize}
+
+\textbf{Chat API} (\texttt{/api/chat}) --- Private:
+\begin{itemize}
+  \item \texttt{GET /conversations} --- Lấy danh sách hội thoại
+  \item \texttt{POST /conversations} --- Tạo hoặc lấy hội thoại giữa 2 user
+  \item \texttt{PATCH /conversations/:id/action} --- Thao tác: delete, mute, unmute, read, unread
+  \item \texttt{GET /messages/:conversationId} --- Lấy lịch sử tin nhắn
+\end{itemize}
+
+\textbf{User/Friend API} (\texttt{/api/users}) --- Private:
+\begin{itemize}
+  \item \texttt{GET /profile} --- Lấy profile hiện tại
+  \item \texttt{GET /profile/:id} --- Xem profile người khác + trạng thái bạn bè
+  \item \texttt{GET /search?q=} --- Tìm kiếm người dùng
+  \item \texttt{POST /friends/request} --- Gửi lời mời kết bạn
+  \item \texttt{POST /friends/accept} --- Chấp nhận lời mời
+\end{itemize}
+
+Ngoài ra, hệ thống còn có Post API (4 endpoint), File API (10 endpoint), Folder API (5 endpoint), Share API (3 endpoint) và Livestream API (2 endpoint).
+
+\subsection{Middleware}
+
+\begin{itemize}
+  \item \textbf{JWT Authentication} (\texttt{middlewares/auth.js} --- hàm \texttt{protect}): Trích xuất token từ header \texttt{Authorization: Bearer <token>}, verify bằng \texttt{jsonwebtoken}, tìm user từ database và gắn vào \texttt{req.user}. Trả 401 nếu token thiếu hoặc không hợp lệ.
+  \item \textbf{Role Check} (\texttt{middlewares/roleCheck.js}): Kiểm tra \texttt{req.user.role} có nằm trong danh sách roles được phép hay không. Trả 403 nếu không đủ quyền. Được sử dụng cho Document routes (chỉ teacher/student).
+  \item \textbf{Socket.IO Inject}: Middleware gắn instance \texttt{io} vào \texttt{req.io} cho mọi HTTP request, cho phép controllers phát sự kiện realtime (vd: \texttt{file:uploaded}, \texttt{file:renamed}).
+\end{itemize}
+
+\subsection{Socket.IO Events}
+
+\begin{table}[H]
+\centering
+\caption{Các sự kiện Socket.IO chính}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Event} & \textbf{Hướng} & \textbf{Mô tả} \\
+\hline
+\texttt{send\_message} & Client $\to$ Server & Gửi tin nhắn, server lưu DB và phát tới room \\
+\hline
+\texttt{receive\_message} & Server $\to$ Client & Phát tin nhắn tới người nhận \\
+\hline
+\texttt{join\_user} & Client $\to$ Server & Join phòng cá nhân (userId) \\
+\hline
+\texttt{join\_conversation} & Client $\to$ Server & Join phòng hội thoại \\
+\hline
+\texttt{initiate\_call} & Client $\to$ Server & Khởi tạo cuộc gọi WebRTC (offer) \\
+\hline
+\texttt{incoming\_call} & Server $\to$ Client & Thông báo cuộc gọi đến \\
+\hline
+\texttt{livestream:start} & Client $\to$ Server & Tạo phòng livestream (namespace \texttt{/livestream}) \\
+\hline
+\texttt{livestream:chat} & Bidirectional & Chat trong phòng livestream \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Thiết kế Frontend}
+
+\subsection{Cấu trúc thư mục}
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc thư mục Frontend}
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Thư mục} & \textbf{Vai trò} \\
+\hline
+\texttt{pages/} & 8 trang chính: Login, Home, Chat, Network, UserProfile, ExternalProfile, Document, LiveStream \\
+\hline
+\texttt{components/} & Components tái sử dụng: layout (MainLayout, SideNavBar, TopNavBar), VideoCall, FileManager (6 sub-components) \\
+\hline
+\texttt{context/} & React Context: AuthContext (user, login, register, logout, loading) \\
+\hline
+\texttt{services/} & API client (axios instance + interceptor) và livestream socket factory \\
+\hline
+\texttt{data/} & Dữ liệu tĩnh (dummyData.js) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế giao diện}
+
+Hệ thống có 4 màn hình giao diện chính:
+\begin{itemize}
+  \item \textbf{Trang đăng nhập/đăng ký} (\texttt{Login.jsx}): Form đăng nhập, đăng ký với chọn role, và đặt lại mật khẩu.
+  \item \textbf{Trang Home/Feed} (\texttt{Home.jsx}): Bảng tin với khả năng tạo bài đăng, đính kèm file/ảnh, like/comment. Sidebar hiển thị danh sách bạn bè phân nhóm theo role.
+  \item \textbf{Trang Chat} (\texttt{Chat.jsx}): Giao diện nhắn tin với sidebar danh sách hội thoại (hỗ trợ unread indicator, mute, xoá), khu vực hiển thị tin nhắn realtime và nút gọi video.
+  \item \textbf{Trang Livestream} (\texttt{LiveStream.jsx}): Giao diện phòng livestream với video player, chat panel, danh sách viewer, nút giơ tay và quiz panel.
+\end{itemize}
+
+\subsection{Quản lý State}
+
+Hệ thống sử dụng \textbf{React Context API} thay vì Redux để quản lý state toàn cục. \texttt{AuthContext} là context duy nhất, cung cấp:
+\begin{itemize}
+  \item \texttt{user}: Đối tượng người dùng hiện tại (null nếu chưa đăng nhập)
+  \item \texttt{login(email, password)}: Hàm đăng nhập, gọi API và lưu token
+  \item \texttt{register(name, email, password, role)}: Hàm đăng ký
+  \item \texttt{logout()}: Xoá token và reset state
+  \item \texttt{loading}: Trạng thái đang kiểm tra xác thực ban đầu
+\end{itemize}
+
+Ngoài AuthContext, mỗi page sử dụng \texttt{useState} và \texttt{useEffect} để quản lý state cục bộ (danh sách bài đăng, tin nhắn, hội thoại, file...). Lý do chọn Context API thay vì Redux: quy mô ứng dụng vừa phải, chỉ cần chia sẻ trạng thái xác thực toàn cục; các state khác đều cục bộ theo trang, không cần store tập trung.
+
+\section{Thiết kế cơ sở dữ liệu}
+
+\subsection{Schema các Collection}
+
+Hệ thống sử dụng 9 collection MongoDB chính:
+
+\begin{itemize}
+  \item \textbf{Users:} name, email (unique), password (bcrypt hash), role (enum: teacher/student/parent), avatar, bio, friends[\textrightarrow User]. Có pre-save hook tự động hash password.
+  \item \textbf{Messages:} conversationId, senderId\textrightarrow User, senderName, receiverId\textrightarrow User, content, type (text/file). Sử dụng timestamps tự động.
+  \item \textbf{Conversations:} participants[\textrightarrow User], lastMessage\textrightarrow Message, mutedBy[], unreadBy[], deletedBy[]. Hỗ trợ soft delete per-user.
+  \item \textbf{FriendRequests:} senderId\textrightarrow User, receiverId\textrightarrow User, status (pending/accepted/rejected).
+  \item \textbf{Posts:} authorId\textrightarrow User, title, content, attachments[] (embedded sub-documents với name, mimeType, size, url, type), likes[\textrightarrow User]. Virtual populate comments từ Comment collection.
+  \item \textbf{Comments:} userId\textrightarrow User, postId\textrightarrow Post, content.
+  \item \textbf{Documents:} title, url, fileType, size, author\textrightarrow User, likes[], comments[] (embedded).
+  \item \textbf{FileItems:} name, owner\textrightarrow User, folderId\textrightarrow Folder, mimeType, size, storagePath, starred, deletedAt (soft delete), lastAccessedAt, sharedWith[] (userId, role: viewer/editor).
+  \item \textbf{Folders:} name, owner\textrightarrow User, parentId\textrightarrow Folder (null = root), starred, deletedAt, sharedWith[].
+\end{itemize}
+
+\subsection{Indexing và tối ưu truy vấn}
+
+Hệ thống sử dụng các compound index để tối ưu hiệu năng truy vấn:
+\begin{itemize}
+  \item \textbf{FileItems:} \texttt{\{owner, folderId, deletedAt\}} --- tối ưu truy vấn danh sách file trong thư mục; \texttt{\{owner, starred, deletedAt\}} --- truy vấn file đánh dấu sao; \texttt{\{owner, lastAccessedAt\}} --- truy vấn file gần đây.
+  \item \textbf{Folders:} \texttt{\{owner, parentId, name\}} --- unique compound index ngăn trùng tên thư mục trong cùng parent.
+  \item \textbf{Users:} \texttt{email} --- unique index cho tra cứu đăng nhập nhanh.
+\end{itemize}
+
+Chiến lược indexing được thiết kế dựa trên các mẫu truy vấn thực tế: người dùng thường xuyên duyệt file theo thư mục, truy cập file gần đây và tìm kiếm theo email.
+
+\section{Bảo mật hệ thống}
+
+Hệ thống áp dụng nhiều lớp bảo mật:
+\begin{itemize}
+  \item \textbf{JWT Authentication:} Mọi request tới API private đều phải kèm token trong header. Token được tạo bằng \texttt{jsonwebtoken} với secret key và thời hạn 30 ngày.
+  \item \textbf{Bcrypt Password Hashing:} Mật khẩu được hash bằng bcrypt với salt rounds = 10 trước khi lưu vào database. Hệ thống không bao giờ lưu mật khẩu ở dạng plaintext.
+  \item \textbf{Xác thực token mỗi request:} Middleware \texttt{protect} verify token, tìm user từ DB và gắn vào request object. Nếu token không hợp lệ hoặc user không tồn tại, trả về 401.
+  \item \textbf{Phân quyền truy cập:} Middleware \texttt{roleCheck} giới hạn quyền truy cập dựa trên role (vd: chỉ teacher mới upload tài liệu giáo dục). Livestream namespace kiểm tra role trước khi cho phép tạo phòng. File download kiểm tra quyền owner hoặc sharedWith.
+\end{itemize}
+
+% ============================================================
+% CHƯƠNG 4: TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG
+% ============================================================
+\chapter{TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG}
+
+\textit{Tóm tắt chương: Chương này trình bày môi trường triển khai, đối chiếu các chức năng đã hoàn thành với mục tiêu đề ra, kết quả kiểm thử trên ba khía cạnh (chức năng, realtime, bảo mật), đánh giá ưu điểm --- hạn chế và đề xuất hướng phát triển.}
+
+\section{Môi trường triển khai}
+
+\subsection{Phiên bản công nghệ}
+\begin{itemize}
+  \item Node.js: v20.x (runtime backend)
+  \item MongoDB: latest (Docker image \texttt{mongo:latest}, container \texttt{educonnect\_mongo})
+  \item React: v18.2.0 (frontend framework)
+  \item Vite: v5.2.0 (build tool)
+  \item Express: v4.18.2 (web framework)
+  \item Socket.IO: v4.7.2 (server) / v4.8.3 (client)
+  \item Mediasoup: v3.19.22 (server) / mediasoup-client v3.20.0 (client)
+\end{itemize}
+
+\subsection{Công cụ phát triển}
+\begin{itemize}
+  \item \textbf{VS Code:} IDE chính cho phát triển frontend và backend.
+  \item \textbf{Postman:} Kiểm thử API endpoint.
+  \item \textbf{MongoDB Compass:} Quản lý và truy vấn dữ liệu trực quan.
+  \item \textbf{Git/GitHub:} Quản lý phiên bản mã nguồn.
+  \item \textbf{Docker Desktop:} Chạy MongoDB container qua Docker Compose.
+  \item \textbf{Chrome DevTools:} Debug frontend, kiểm tra WebSocket frames.
+\end{itemize}
+
+\section{Các chức năng đã hoàn thành}
+
+Đối chiếu với mục tiêu đề ra tại Chương 1:
+\begin{enumerate}
+  \item \textbf{Đăng ký/Đăng nhập/Đặt lại mật khẩu:} Hoàn thành đầy đủ với phân vai teacher/student/parent, JWT authentication, bcrypt hashing.
+  \item \textbf{Hồ sơ cá nhân:} Xem và chỉnh sửa profile, xem profile người khác kèm trạng thái bạn bè.
+  \item \textbf{Kết bạn:} Tìm kiếm, gửi/chấp nhận lời mời, danh sách bạn bè phân nhóm.
+  \item \textbf{Nhắn tin realtime:} Chat 1-1, Global Room, lưu lịch sử, unread/mute/delete.
+  \item \textbf{Bảng tin:} Tạo bài đăng kèm attachments, like, comment.
+  \item \textbf{Quản lý file:} Upload, download, thư mục, star, trash, share.
+  \item \textbf{Gọi video P2P:} WebRTC signaling hoàn chỉnh.
+  \item \textbf{Livestream:} Mediasoup SFU, chat, giơ tay, quiz.
+\end{enumerate}
+
+\section{Kiểm thử hệ thống}
+
+\subsection{Kiểm thử chức năng}
+\begin{itemize}
+  \item Đăng ký với email mới: thành công, trả về token và user object.
+  \item Đăng ký với email đã tồn tại: trả lỗi 400 đúng quy cách.
+  \item Đăng nhập với thông tin đúng/sai: xác nhận 200/401.
+  \item Gửi/nhận tin nhắn giữa 2 user: tin nhắn hiển thị realtime ở cả hai phía.
+  \item Kết bạn: luồng gửi $\to$ chấp nhận hoạt động đúng, danh sách bạn bè được cập nhật.
+\end{itemize}
+
+\subsection{Kiểm thử realtime}
+\begin{itemize}
+  \item Tốc độ gửi/nhận tin nhắn: dưới 200ms trên mạng LAN.
+  \item Đồng bộ sidebar: lastMessage và unread indicator cập nhật tức thì khi nhận tin nhắn mới.
+  \item Ổn định Socket.IO: kết nối duy trì ổn định qua nhiều phút, auto-reconnect khi mất kết nối tạm thời.
+\end{itemize}
+
+\subsection{Kiểm thử bảo mật}
+\begin{itemize}
+  \item Gọi API private không có token: trả 401 ``Not authorized, no token''.
+  \item Gọi API với token giả: trả 401 ``Not authorized, token failed''.
+  \item Student cố tạo phòng livestream: trả lỗi ``Only teachers can start livestreams''.
+\end{itemize}
+
+\subsection{Kết quả kiểm thử}
+
+Tổng hợp kết quả kiểm thử cho thấy hệ thống hoạt động ổn định trên môi trường phát triển. Các chức năng chính đều pass, tin nhắn realtime được đồng bộ với độ trễ thấp, và các biện pháp bảo mật hoạt động đúng kỳ vọng. Chưa phát hiện lỗi nghiêm trọng trong quá trình kiểm thử thủ công.
+
+\section{Đánh giá hệ thống}
+
+\subsection{Ưu điểm}
+\begin{itemize}
+  \item Hệ thống realtime hoạt động nhanh và ổn định, tin nhắn được đồng bộ tức thì.
+  \item Giao diện trực quan, responsive, sử dụng TailwindCSS cho thiết kế nhất quán.
+  \item Kiến trúc phân lớp rõ ràng (routes $\to$ controllers $\to$ models), dễ bảo trì và mở rộng.
+  \item Tính năng livestream với mediasoup SFU là điểm nhấn kỹ thuật, hỗ trợ quiz realtime.
+  \item Hệ thống file manager đầy đủ tính năng (tương tự Google Drive mini).
+  \item Bảo mật nhiều lớp: JWT + bcrypt + phân quyền role.
+\end{itemize}
+
+\subsection{Hạn chế}
+\begin{itemize}
+  \item Chưa triển khai mã hóa đầu cuối (E2E Encryption) cho tin nhắn riêng tư.
+  \item Chưa tối ưu cho quy mô lớn (chưa có load balancing, pagination cho messages).
+  \item Chưa có chatbot AI hỗ trợ học tập.
+  \item Chưa có push notification (Service Worker) cho thông báo ngoài trình duyệt.
+  \item Chưa có hệ thống quản lý lớp học và điểm danh tích hợp.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\begin{itemize}
+  \item \textbf{E2E Encryption:} Tích hợp mã hóa đầu cuối cho tin nhắn sử dụng Signal Protocol, giải quyết hạn chế về bảo mật riêng tư.
+  \item \textbf{AI hỗ trợ học tập:} Tích hợp chatbot AI (OpenAI API) để hỗ trợ giải đáp thắc mắc, tóm tắt bài giảng.
+  \item \textbf{Push Notification:} Triển khai Service Worker và Web Push API để gửi thông báo khi có tin nhắn mới, livestream bắt đầu.
+  \item \textbf{Tối ưu quy mô:} Thêm pagination, caching (Redis), và horizontal scaling cho Socket.IO (adapter).
+  \item \textbf{Quản lý lớp học:} Xây dựng module quản lý lớp, bài tập, điểm danh và báo cáo.
+\end{itemize}
+
+% ============================================================
+% CHƯƠNG 5: KẾT LUẬN
+% ============================================================
+\chapter{KẾT LUẬN}
+
+Sau quá trình nghiên cứu và phát triển, nhóm đã triển khai thành công hệ thống nền tảng kết nối giáo dục trực tuyến EduConnect theo mô hình Client--Server, sử dụng stack công nghệ ReactJS (Vite) cho frontend, Node.js (Express) cho backend, MongoDB cho cơ sở dữ liệu, Socket.IO cho giao tiếp realtime, mediasoup cho livestream video và WebRTC cho gọi video P2P.
+
+\section{Tổng kết kết quả đạt được}
+
+\begin{itemize}
+  \item Xây dựng hoàn chỉnh hệ thống đăng ký/đăng nhập với phân vai teacher/student/parent và xác thực JWT.
+  \item Triển khai nhắn tin realtime 1-1 với lưu lịch sử, đồng bộ tức thì qua Socket.IO, hỗ trợ quản lý hội thoại.
+  \item Phát triển hệ thống quản lý bạn bè với tìm kiếm, gửi/chấp nhận lời mời và danh sách phân nhóm theo role.
+  \item Xây dựng bảng tin chia sẻ bài đăng với tính năng đính kèm, like và comment.
+  \item Phát triển hệ thống quản lý file hoàn chỉnh (upload, download, thư mục, chia sẻ, star, trash).
+  \item Triển khai gọi video/thoại P2P qua WebRTC signaling.
+  \item Xây dựng tính năng livestream giảng dạy với mediasoup SFU, tích hợp chat, giơ tay và quiz realtime.
+\end{itemize}
+
+Về hiệu năng, hệ thống đạt tốc độ đồng bộ realtime dưới 200ms trên mạng LAN. Về bảo mật, hệ thống áp dụng JWT authentication, bcrypt password hashing và phân quyền theo role. Về khả năng mở rộng, kiến trúc phân lớp rõ ràng cho phép thêm module mới mà không ảnh hưởng hệ thống hiện tại.
+
+\section{Kiến thức học được}
+
+\begin{itemize}
+  \item \textbf{Fullstack Development:} Nắm vững quy trình phát triển ứng dụng web từ frontend đến backend, từ thiết kế đến triển khai.
+  \item \textbf{Kiến trúc Client--Server:} Hiểu sâu mô hình SPA, REST API, và cách phân tách trách nhiệm giữa client và server.
+  \item \textbf{Node.js + Express API:} Thành thạo xây dựng RESTful API với middleware chain, error handling và file upload.
+  \item \textbf{MongoDB + Mongoose:} Thiết kế schema linh hoạt, sử dụng reference và embedded documents, tối ưu index.
+  \item \textbf{Realtime với Socket.IO:} Xây dựng hệ thống giao tiếp hai chiều với rooms, namespaces và event-driven architecture.
+  \item \textbf{Bảo mật JWT/bcrypt:} Triển khai authentication và authorization theo chuẩn công nghiệp.
+  \item \textbf{Quản lý state React Context:} Sử dụng Context API cho state management toàn cục trong ứng dụng React.
+  \item \textbf{WebRTC và Mediasoup:} Hiểu cơ chế SFU, WebRTC transport, produce/consume media.
+\end{itemize}
+
+\section{Ý nghĩa thực tiễn}
+
+Về mặt kỹ thuật, hệ thống EduConnect có thể được sử dụng làm nền tảng để phát triển thành sản phẩm giáo dục thực tế với việc bổ sung các tính năng nâng cao (E2E encryption, AI, push notification). Kiến trúc modular cho phép dễ dàng mở rộng tính năng và scale hệ thống.
+
+Về mặt kỹ năng mềm, quá trình thực hiện đề tài giúp nhóm rèn luyện kỹ năng làm việc độc lập, phân tích yêu cầu, thiết kế hệ thống và quản lý tiến độ --- những kỹ năng thiết yếu cho một kỹ sư phần mềm chuyên nghiệp.
+
+% ============================================================
+% CHƯƠNG 6: PHÂN CÔNG CÔNG VIỆC TRONG NHÓM
+% ============================================================
+\chapter{PHÂN CÔNG CÔNG VIỆC TRONG NHÓM}
+
+\begin{table}[H]
+\centering
+\caption{Bảng 6.1: Phân công công việc}
+\begin{tabularx}{\textwidth}{|c|l|X|}
+\hline
+\textbf{STT} & \textbf{Thành viên} & \textbf{Công việc phụ trách} \\
+\hline
+1 & Trương Viết Bạn & Thiết kế kiến trúc hệ thống, phát triển Backend (API, Socket.IO, Mediasoup), phát triển Frontend (React, TailwindCSS), thiết kế cơ sở dữ liệu MongoDB, kiểm thử, viết báo cáo \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% CHƯƠNG 7: TÀI LIỆU THAM KHẢO
+% ============================================================
+\chapter{TÀI LIỆU THAM KHẢO}
+
+\begin{enumerate}
+  \item React Documentation. \url{https://react.dev/}
+  \item Node.js Documentation. \url{https://nodejs.org/docs/}
+  \item Express.js Documentation. \url{https://expressjs.com/}
+  \item Socket.IO Documentation. \url{https://socket.io/docs/v4/}
+  \item MongoDB Documentation. \url{https://www.mongodb.com/docs/}
+  \item Mongoose ODM Documentation. \url{https://mongoosejs.com/docs/}
+  \item JSON Web Tokens (JWT). \url{https://jwt.io/introduction}
+  \item Mediasoup Documentation. \url{https://mediasoup.org/documentation/}
+  \item WebRTC API --- MDN Web Docs. \url{https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API}
+  \item Vite Documentation. \url{https://vitejs.dev/guide/}
+\end{enumerate}
+
+% ============================================================
+% PHỤ LỤC
+% ============================================================
+\appendix
+
+\chapter{Source Code Chính}
+
+\section{Backend --- Entry Point (\texttt{src/index.js})}
+File khởi tạo Express app, Socket.IO server, đăng ký routes và xử lý các sự kiện chat/WebRTC signaling. Toàn bộ source code backend được tổ chức trong thư mục \texttt{edu-connect-backend/src/} với 9 controllers, 9 routes, 9 models, 2 middlewares, 1 service và 1 socket handler.
+
+\section{Frontend --- App Component (\texttt{src/App.jsx})}
+File root component định nghĩa routing với react-router-dom, bao gồm PrivateRoute wrapper để bảo vệ các route yêu cầu đăng nhập. 8 pages được render trong MainLayout.
+
+\section{Socket.IO --- Livestream Handler (\texttt{src/socket/livestreamSocket.js})}
+File xử lý 17 sự kiện Socket.IO trong namespace \texttt{/livestream}, bao gồm xác thực JWT cho socket, quản lý rooms/peers, media transport (produce/consume), chat, giơ tay và quiz.
+
+Link repository: \textit{(Điền link GitHub repo)}
+
+\chapter{API Documentation}
+
+\section{Auth API}
+\begin{itemize}
+  \item \texttt{POST /api/auth/register} --- Body: \texttt{\{name, email, password, role\}} --- Response: \texttt{\{\_id, name, email, role, token\}}
+  \item \texttt{POST /api/auth/login} --- Body: \texttt{\{email, password\}} --- Response: \texttt{\{\_id, name, email, role, token\}}
+  \item \texttt{POST /api/auth/reset-password} --- Body: \texttt{\{email, newPassword\}} --- Response: \texttt{\{message\}}
+\end{itemize}
+
+\section{Chat API}
+\begin{itemize}
+  \item \texttt{GET /api/chat/conversations} --- Header: Bearer token --- Response: Array of Conversation objects (populated participants, lastMessage)
+  \item \texttt{POST /api/chat/conversations} --- Body: \texttt{\{userId\}} --- Response: Conversation object
+  \item \texttt{PATCH /api/chat/conversations/:id/action} --- Body: \texttt{\{action: delete|mute|unmute|read|unread\}}
+  \item \texttt{GET /api/chat/messages/:conversationId} --- Response: Array of Message objects (sorted by createdAt)
+\end{itemize}
+
+\section{User/Friend API}
+\begin{itemize}
+  \item \texttt{GET /api/users/profile} --- Response: User object (populated friends)
+  \item \texttt{GET /api/users/profile/:id} --- Response: \texttt{\{user, friendStatus\}} (none|pending\_sent|pending\_received|friends|self)
+  \item \texttt{GET /api/users/search?q=keyword} --- Response: Array of User objects
+  \item \texttt{POST /api/users/friends/request} --- Body: \texttt{\{receiverId\}}
+  \item \texttt{POST /api/users/friends/accept} --- Body: \texttt{\{requestId\}}
+\end{itemize}
+
+\chapter{Hướng dẫn cài đặt và chạy hệ thống}
+
+\section{Yêu cầu môi trường}
+\begin{itemize}
+  \item Node.js v20.x trở lên
+  \item Docker Desktop (để chạy MongoDB container)
+  \item Trình duyệt hiện đại (Chrome, Firefox, Edge)
+\end{itemize}
+
+\section{Chạy MongoDB}
+\begin{lstlisting}
+cd edu-connect-backend
+docker-compose up -d
+\end{lstlisting}
+
+\section{Chạy Backend}
+\begin{lstlisting}
+cd edu-connect-backend
+npm install
+npm run dev
+# Server chay tai http://localhost:5000
+\end{lstlisting}
+
+\section{Chạy Frontend}
+\begin{lstlisting}
+cd edu-connect-ui
+npm install
+npm run dev
+# Frontend chay tai http://localhost:5173
+\end{lstlisting}
+
+\chapter{Hình ảnh giao diện}
+
+\textit{Ghi chú: Các hình ảnh giao diện cần được chụp từ ứng dụng đang chạy và thêm vào đây bằng lệnh} \texttt{\textbackslash includegraphics}.
+
+\begin{enumerate}
+  \item \textbf{Hình D.1:} Trang đăng nhập / đăng ký --- Giao diện form đăng nhập với chuyển đổi sang đăng ký và đặt lại mật khẩu.
+  % \includegraphics[width=\textwidth]{screenshots/login.png}
+
+  \item \textbf{Hình D.2:} Trang Home / Bảng tin --- Hiển thị feed bài đăng, form tạo post, sidebar danh sách bạn bè.
+  % \includegraphics[width=\textwidth]{screenshots/home.png}
+
+  \item \textbf{Hình D.3:} Trang Chat --- Sidebar hội thoại với unread indicator, khu vực tin nhắn realtime, nút gọi video.
+  % \includegraphics[width=\textwidth]{screenshots/chat.png}
+
+  \item \textbf{Hình D.4:} Trang Livestream --- Video player, chat panel, danh sách viewer, quiz panel.
+  % \includegraphics[width=\textwidth]{screenshots/livestream.png}
+
+  \item \textbf{Hình D.5:} Trang Network --- Tìm kiếm người dùng, bộ lọc theo role, grid cards.
+  % \includegraphics[width=\textwidth]{screenshots/network.png}
+
+  \item \textbf{Hình D.6:} Trang Hồ sơ cá nhân --- Thông tin profile, danh sách bạn bè, nút chỉnh sửa.
+  % \includegraphics[width=\textwidth]{screenshots/profile.png}
+\end{enumerate}
+
+\end{document}

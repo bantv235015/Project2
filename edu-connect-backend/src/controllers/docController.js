@@ -1,16 +1,35 @@
 const Document = require('../models/Document');
+const { getAccessibleGroupIds, requireGroupMember } = require('../utils/groupAccess');
 
 // @desc    Get all documents (Feed)
 // @route   GET /api/documents
 // @access  Private
 const getDocuments = async (req, res) => {
     try {
-        const documents = await Document.find()
+        const { groupId } = req.query;
+        let filter;
+
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+            filter = { groupId };
+        } else {
+            const accessibleGroupIds = await getAccessibleGroupIds(req.user._id);
+            filter = {
+                $or: [
+                    { groupId: null },
+                    { groupId: { $exists: false } },
+                    { groupId: { $in: accessibleGroupIds } }
+                ]
+            };
+        }
+
+        const documents = await Document.find(filter)
             .populate('author', 'name avatar role')
+            .populate('groupId', 'name avatar coverImage')
             .sort({ createdAt: -1 });
         res.json(documents);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.statusCode || 500).json({ message: error.message });
     }
 };
 
@@ -18,21 +37,26 @@ const getDocuments = async (req, res) => {
 // @route   POST /api/documents
 // @access  Private (Teacher and Student)
 const createDocument = async (req, res) => {
-    const { title, url, fileType, size } = req.body;
+    const { title, url, fileType, size, groupId } = req.body;
 
     try {
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+        }
+
         const document = new Document({
             title,
             url,
             fileType,
             size,
-            author: req.user._id
+            author: req.user._id,
+            groupId: groupId || null
         });
 
         const createdDocument = await document.save();
         res.status(201).json(createdDocument);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.statusCode || 500).json({ message: error.message });
     }
 };
 
@@ -46,6 +70,7 @@ const likeDocument = async (req, res) => {
         if (!document) {
             return res.status(404).json({ message: 'Document not found' });
         }
+        await requireGroupMember(document.groupId, req.user._id);
 
         const isLiked = document.likes.includes(req.user._id);
 
@@ -60,7 +85,7 @@ const likeDocument = async (req, res) => {
         await document.save();
         res.json({ likes: document.likes.length });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.statusCode || 500).json({ message: error.message });
     }
 };
 
@@ -76,6 +101,7 @@ const commentOnDocument = async (req, res) => {
         if (!document) {
             return res.status(404).json({ message: 'Document not found' });
         }
+        await requireGroupMember(document.groupId, req.user._id);
 
         const comment = {
             user: req.user._id,
@@ -87,7 +113,7 @@ const commentOnDocument = async (req, res) => {
 
         res.status(201).json(document.comments);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(error.statusCode || 500).json({ message: error.message });
     }
 };
 

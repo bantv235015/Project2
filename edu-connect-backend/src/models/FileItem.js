@@ -5,6 +5,7 @@ const fileItemSchema = new mongoose.Schema(
         name: { type: String, required: true, trim: true },
         owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
         folderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Folder', default: null }, // null = root
+        groupId: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', default: null },
         // File metadata
         mimeType: { type: String, required: true },
         size: { type: Number, required: true }, // bytes
@@ -29,5 +30,6 @@ const fileItemSchema = new mongoose.Schema(
 fileItemSchema.index({ owner: 1, folderId: 1, deletedAt: 1 });
 fileItemSchema.index({ owner: 1, starred: 1, deletedAt: 1 });
 fileItemSchema.index({ owner: 1, lastAccessedAt: -1 });
+fileItemSchema.index({ groupId: 1, folderId: 1, deletedAt: 1 });
 
 module.exports = mongoose.model('FileItem', fileItemSchema);

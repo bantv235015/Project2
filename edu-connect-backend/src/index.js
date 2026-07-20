@@ -10,11 +10,13 @@ const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const postRoutes = require('./routes/postRoutes');
+const docRoutes = require('./routes/docRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const folderRoutes = require('./routes/folderRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 const shareRoutes = require('./routes/shareRoutes');
 const livestreamRoutes = require('./routes/livestreamRoutes');
+const groupRoutes = require('./routes/groupRoutes');
 const { registerLivestreamSocket } = require('./socket/livestreamSocket');
 const Message = require('./models/Message');
 const Conversation = require('./models/Conversation');
@@ -46,11 +48,13 @@ app.use((req, _res, next) => { req.io = io; next(); });
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/documents', docRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/folders', folderRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/share', shareRoutes);
 app.use('/api/livestream', livestreamRoutes);
+app.use('/api/groups', groupRoutes);
 
 // Base route
 app.get('/', (req, res) => {

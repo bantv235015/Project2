@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
 const FileItem = require('../models/FileItem');
+const { requireGroupMember } = require('../utils/groupAccess');
 
 // ─── Multer config: save to /uploads with unique filename ────────────────────
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
@@ -38,12 +39,18 @@ const uploadFile = async (req, res) => {
     try {
         if (!req.file) return res.status(400).json({ message: 'No file provided' });
         const folderId = req.body.folderId || null;
+        const groupId = req.body.groupId || null;
+
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+        }
 
         const fileItem = await FileItem.create({
             name: req.file.originalname,
             originalName: req.file.originalname,
             owner: req.user._id,
             folderId,
+            groupId,
             mimeType: req.file.mimetype,
             size: req.file.size,
             storagePath: req.file.filename
@@ -56,7 +63,7 @@ const uploadFile = async (req, res) => {
 
         res.status(201).json(fileItem);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message });
     }
 };
 
@@ -66,14 +73,28 @@ const uploadFile = async (req, res) => {
 const listFiles = async (req, res) => {
     try {
         const folderId = req.query.folderId || null;
-        const files = await FileItem.find({
-            owner: req.user._id,
-            folderId,
-            deletedAt: null
-        }).sort({ name: 1 });
+        const groupId = req.query.groupId || null;
+        let filter;
+
+        if (groupId) {
+            await requireGroupMember(groupId, req.user._id);
+            filter = { groupId, folderId, deletedAt: null };
+        } else {
+            filter = {
+                owner: req.user._id,
+                folderId,
+                deletedAt: null,
+                $or: [
+                    { groupId: null },
+                    { groupId: { $exists: false } }
+                ]
+            };
+        }
+
+        const files = await FileItem.find(filter).sort({ name: 1 });
         res.json(files);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(err.statusCode || 500).json({ message: err.message });
     }
 };
 
@@ -88,7 +109,17 @@ const downloadFile = async (req, res) => {
         // Check access: owner OR sharedWith
         const isOwner = file.owner.toString() === req.user._id.toString();
         const isShared = file.sharedWith.some(s => s.userId.toString() === req.user._id.toString());
-        if (!isOwner && !isShared) return res.status(403).json({ message: 'Access denied' });
+        let isGroupMember = false;
+        if (file.groupId) {
+            try {
+                await requireGroupMember(file.groupId, req.user._id);
+                isGroupMember = true;
+            } catch {
+                isGroupMember = false;
+            }
+        }
+
+        if (!isOwner && !isShared && !isGroupMember) return res.status(403).json({ message: 'Access denied' });
 
         // Update lastAccessedAt
         file.lastAccessedAt = new Date();

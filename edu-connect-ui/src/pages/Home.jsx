@@ -321,6 +321,7 @@ const Home = () => {
               <p className="font-label-md text-on-surface truncate">{author.name || 'Unknown user'}</p>
               <p className="font-label-sm text-on-surface-variant">
                 {getRoleLabel(author.role)} {post.createdAt ? `- ${formatTimeAgo(post.createdAt)}` : ''}
+                {post.groupId?.name ? ` - ${post.groupId.name}` : ''}
               </p>
             </div>
           </div>
